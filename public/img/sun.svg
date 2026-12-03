@@ -12,7 +12,7 @@
       <rect y="322" width="400" height="16" fill="#000"/>
     </mask>
   </defs>
-  <g opacity=".32">
+  <g opacity=".22">
     <circle cx="200" cy="200" r="150" fill="url(#f)" mask="url(#m)"/>
     <g stroke="#16295A" stroke-width="2" stroke-linecap="round">
       <path d="M60 368 q 25 -12 50 0 t 50 0 t 50 0 t 50 0 t 50 0 t 50 0" stroke-opacity=".35"/>

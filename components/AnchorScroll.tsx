@@ -13,7 +13,8 @@ export function AnchorScroll() {
       let top = 0;
       for (let n: HTMLElement | null = target; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
       const HEADER = 60; // header height once the page is scrolled (it shrinks slightly)
-      top -= HEADER + 20;
+      const PILL = 0; // no floating pill under the header any more (components/SectionIndicator.tsx is not rendered)
+      top -= HEADER + PILL + 16;
       const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
       scrollTo({ top: Math.max(0, top), behavior: smooth && !reduce ? "smooth" : "auto" });
       return true;

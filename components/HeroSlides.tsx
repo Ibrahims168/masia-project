@@ -59,7 +59,7 @@ export function HeroDots({ cur, go }: { cur: number; go: (i: number) => void }) 
       <div className="flex items-center" dir="ltr">
         {t.heroSlides.map((s, i) => (
           <button key={s.img} type="button" onClick={() => go(i)} aria-label={s.cap[lang]} aria-current={i === cur}
-            className="group grid h-8 place-items-center px-1.5">
+            className="group grid h-8 min-w-6 place-items-center px-1.5">
             <span className={`block h-1.5 rounded-full transition-all duration-500 ${i === cur ? "w-6 bg-[#D7B576]" : "w-1.5 bg-white/60 group-hover:bg-white"}`} />
           </button>
         ))}

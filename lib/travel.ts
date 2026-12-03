@@ -12,6 +12,8 @@ export const TRAVEL: Record<string, { direct: Direct; hours: string; airlines: s
   bangkok:   { direct: "yes",      hours: "11",       airlines: ["El Al"],                              meal: "25–60",   taxi: "15–35",   hotel: "250–450" },
   phuket:    { direct: "seasonal", hours: "11.5",     airlines: ["El Al"], via: "BKK",                  meal: "30–70",   taxi: "60–120",  hotel: "300–600" },
   krabi:     { direct: "no",       hours: "13–14",    airlines: ["El Al", "Thai Airways"], via: "BKK",  meal: "25–60",   taxi: "40–90",   hotel: "250–500" },
+  samui:     { direct: "no",       hours: "13–14",    airlines: ["El Al", "Bangkok Airways"], via: "BKK", meal: "30–70", taxi: "60–150",  hotel: "300–700" },
+  phangan:   { direct: "no",       hours: "15–17",    airlines: ["El Al", "Bangkok Airways"], via: "BKK + ferry from USM", meal: "25–60", taxi: "50–150", hotel: "200–500" },
   japan:     { direct: "seasonal", hours: "12–13",    airlines: ["El Al"], via: "BKK / DXB",            meal: "40–90",   taxi: "60–120",  hotel: "500–900" },
   vietnam:   { direct: "no",       hours: "13–16",    airlines: ["Thai Airways", "Emirates"], via: "BKK / DXB", meal: "15–45", taxi: "10–30", hotel: "150–350" },
   maldives:  { direct: "no",       hours: "8–10",     airlines: ["Emirates", "Etihad"], via: "DXB / AUH", meal: "120–250", taxi: "—",     hotel: "1,500–4,000" },
@@ -21,6 +23,12 @@ export const TRAVEL: Record<string, { direct: Direct; hours: string; airlines: s
   amsterdam: { direct: "yes",      hours: "5",        airlines: ["El Al", "KLM"],                       meal: "80–150",  taxi: "60–110",  hotel: "800–1,400" },
   swiss:     { direct: "yes",      hours: "4.5",      airlines: ["El Al", "Swiss"],                     meal: "120–200", taxi: "90–160",  hotel: "900–1,600" },
   santorini: { direct: "seasonal", hours: "2.5",      airlines: ["Israir", "Arkia"], via: "ATH",        meal: "80–150",  taxi: "60–120",  hotel: "700–1,600" },
+  athens:    { direct: "yes",      hours: "2",        airlines: ["El Al", "Aegean", "Israir", "Arkia"], meal: "60–120", taxi: "40–80",   hotel: "500–900" },
+  mykonos:   { direct: "seasonal", hours: "2.5",      airlines: ["Israir", "Arkia"], via: "ATH",        meal: "100–200", taxi: "60–120",  hotel: "900–2,000" },
+  crete:     { direct: "seasonal", hours: "2",        airlines: ["Israir", "Arkia"], via: "ATH",        meal: "50–100",  taxi: "50–100",  hotel: "450–900" },
+  rhodes:    { direct: "seasonal", hours: "1.5",      airlines: ["Israir", "Arkia", "El Al"], via: "ATH", meal: "50–100", taxi: "40–80",  hotel: "400–850" },
+  cyprus:    { direct: "yes",      hours: "1",        airlines: ["El Al", "Israir", "Arkia"],           meal: "60–120",  taxi: "40–90",   hotel: "450–900" },
+  budapest:  { direct: "yes",      hours: "3",        airlines: ["El Al", "Israir", "Arkia"],           meal: "50–100",  taxi: "30–60",   hotel: "400–750" },
 };
 
 export const tr = {
@@ -54,9 +62,12 @@ export const tr = {
 const TH = { plug: "A · B · C · O · 220V", adapter: false,
   lang: p("Thai (English in tourist areas)", "التايلاندية (والإنجليزية في المناطق السياحية)", "תאית (אנגלית באזורי תיירות)"),
   tip: p("Small tips appreciated, ~20–50 baht", "الإكرامية الصغيرة مقدّرة، نحو 20–50 بات", "טיפ קטן מקובל, כ-20–50 באט") };
+const GR = { plug: "C · F · 230V", adapter: false,
+  lang: p("Greek (English widely spoken)", "اليونانية (والإنجليزية منتشرة)", "יוונית (אנגלית נפוצה)"),
+  tip: p("5–10% in restaurants", "5–10% في المطاعم", "5–10% במסעדות") };
 const EU_TIP_ROUND = p("Service usually included; round up", "الخدمة غالباً مشمولة؛ قرّب المبلغ", "השירות לרוב כלול; מעגלים למעלה");
 export const GOOD: Record<string, { plug: string; adapter: boolean; lang: ReturnType<typeof p>; tip: ReturnType<typeof p> }> = {
-  bangkok: TH, phuket: TH, krabi: TH,
+  bangkok: TH, phuket: TH, krabi: TH, samui: TH, phangan: TH,
   japan: { plug: "A · B · 100V", adapter: true, lang: p("Japanese (little English outside cities)", "اليابانية (إنجليزية قليلة خارج المدن)", "יפנית (מעט אנגלית מחוץ לערים)"), tip: p("No tipping, it can be seen as rude", "لا إكرامية، قد تُعدّ غير لائقة", "לא נותנים טיפ, זה עלול להעליב") },
   vietnam: { plug: "A · C · D · 220V", adapter: false, lang: p("Vietnamese (English in tourist areas)", "الفيتنامية (والإنجليزية في المناطق السياحية)", "וייטנאמית (אנגלית באזורי תיירות)"), tip: p("Not expected, but welcome", "غير متوقعة لكنها مرحب بها", "לא חובה, אבל מתקבל בברכה") },
   maldives: { plug: "G · 230V", adapter: true, lang: p("Dhivehi, English widely spoken", "الديفيهية، والإنجليزية منتشرة", "דיבהי, אנגלית נפוצה מאוד"), tip: p("10% service charge usually added", "رسوم خدمة 10% تُضاف عادة", "דמי שירות 10% מתווספים בדרך כלל") },
@@ -66,6 +77,9 @@ export const GOOD: Record<string, { plug: string; adapter: boolean; lang: Return
   amsterdam: { plug: "C · F · 230V", adapter: false, lang: p("Dutch, English everywhere", "الهولندية، والإنجليزية في كل مكان", "הולנדית, אנגלית בכל מקום"), tip: p("Round up or 5–10%", "قرّب المبلغ أو 5–10%", "מעגלים למעלה או 5–10%") },
   swiss: { plug: "C · J · 230V", adapter: false, lang: p("German, French, Italian", "الألمانية والفرنسية والإيطالية", "גרמנית, צרפתית, איטלקית"), tip: EU_TIP_ROUND },
   santorini: { plug: "C · F · 230V", adapter: false, lang: p("Greek (English widely spoken)", "اليونانية (والإنجليزية منتشرة)", "יוונית (אנגלית נפוצה)"), tip: p("5–10% in restaurants", "5–10% في المطاعم", "5–10% במסעדות") },
+  athens: GR, mykonos: GR, crete: GR, rhodes: GR,
+  cyprus: { plug: "G · 240V", adapter: true, lang: p("Greek, English widely spoken", "اليونانية، والإنجليزية منتشرة", "יוונית, אנגלית נפוצה מאוד"), tip: p("About 10% if service isn't included", "نحو 10% إذا لم تكن الخدمة مشمولة", "כ-10% אם השירות לא כלול") },
+  budapest: { plug: "C · F · 230V", adapter: false, lang: p("Hungarian (English in the centre)", "المجرية (والإنجليزية في وسط المدينة)", "הונגרית (אנגלית במרכז העיר)"), tip: p("10–15%, check if service is already on the bill", "10–15%، تحقّق إن كانت الخدمة مضافة إلى الفاتورة", "10–15%, בדקו אם השירות כבר בחשבון") },
 };
 export const goodUi = {
   title: p("Good to know", "معلومات مفيدة", "כדאי לדעת"),

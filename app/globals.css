@@ -65,6 +65,9 @@ body { @apply bg-[#F8F6F1] text-ink font-sans antialiased; text-rendering: optim
 @keyframes marquee { to { transform: translateX(calc(-50% - .5rem)); } }
 .marquee-track { animation: marquee 40s linear infinite; }
 .marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+/* Variant for rows with no gap (spacing comes from padding inside each item) */
+@keyframes marquee-0 { to { transform: translateX(-50%); } }
+.marquee-track.mq-0 { animation-name: marquee-0; }
 .marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 
 /* Trust seal: slow rotating ring */
@@ -97,11 +100,19 @@ body { @apply bg-[#F8F6F1] text-ink font-sans antialiased; text-rendering: optim
 .kenburns-a, .kenburns-b { will-change: transform; }
 .kenburns-a { animation: kenburns-a 9s linear both; }
 .kenburns-b { animation: kenburns-b 9s linear both; }
+/* Phones: the slow zoom on a large photo is repainted in tiny steps there and looks like shaking, so the photo stays still. */
+@media (max-width: 767px) { .kenburns-a, .kenburns-b { animation: none; transform: none; will-change: auto; } }
 
 /* Honeymoon: floating breakfast card gently bobbing */
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -10px; } }
 .bob { animation: bob 5s ease-in-out infinite; }
 .bob-slow { animation: bob 6.5s ease-in-out 1.2s infinite; }
+
+/* About: very slow breathing zoom on the photo + a soft light sheen across the glass cards */
+@keyframes drift { from { transform: scale3d(1.04, 1.04, 1); } to { transform: scale3d(1.12, 1.12, 1); } }
+.drift { will-change: transform; animation: drift 22s ease-in-out infinite alternate; }
+@keyframes sheen { 0%, 70% { translate: -120% 0; } 100% { translate: 220% 0; } }
+.sheen { animation: sheen 6s ease-in-out infinite; }
 
 /* FAQ: animate the answer when opened */
 details > summary::-webkit-details-marker { display: none; }
@@ -131,7 +142,7 @@ body {
   .seal-spin { animation: none !important; }
   .float-heart { display: none; }
   .kenburns-a, .kenburns-b { animation: none !important; }
-  .bob, .bob-slow { animation: none !important; }
+  .bob, .bob-slow, .drift, .sheen { animation: none !important; }
 }
 
 /* ---- Accessibility menu options (components/A11yMenu.tsx toggles these classes on <html>) ---- */
@@ -149,3 +160,86 @@ html.a11y-still .reveal-ready [data-reveal] { opacity: 1; transform: none; }
 html.a11y-still .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; }
 html.a11y-still .marquee-dup { display: none; }
 html.a11y-still .marquee { -webkit-mask-image: none; mask-image: none; }
+
+/* Destinations carousel (components/Sections.tsx): soft fading edges, autoplay progress, silent re-centring */
+@media (min-width: 768px) {
+  .dest-stage { -webkit-mask-image: linear-gradient(90deg, rgb(0 0 0 / .7), #000 4%, #000 96%, rgb(0 0 0 / .7)); mask-image: linear-gradient(90deg, rgb(0 0 0 / .7), #000 4%, #000 96%, rgb(0 0 0 / .7)); }
+}
+.dest-jump, .dest-jump * { transition: none !important; }
+@keyframes dest-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.dest-progress { animation: dest-progress linear both; }
+
+/* WhatsApp deals section: floating phone, chat bubbles popping in, typing dots, pulsing CTA */
+/* no rotation: a tilted layer gets resampled and the photo/text in the phone mockup look blurry */
+@keyframes wa-float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+.wa-float { animation: wa-float 6s ease-in-out infinite; }
+.wa-badge { animation: wa-float 5s ease-in-out infinite reverse; }
+@keyframes wa-msg { from { opacity: 0; transform: translateY(12px) scale(.96); } to { opacity: 1; transform: none; } }
+.wa-msg { animation: wa-msg .6s cubic-bezier(.22,1,.36,1) both; animation-delay: var(--d, 0ms); }
+@keyframes wa-dot { 0%,60%,100% { transform: translateY(0); opacity: .5; } 30% { transform: translateY(-4px); opacity: 1; } }
+.wa-dot { animation: wa-dot 1.2s ease-in-out infinite; }
+@keyframes wa-pulse { 0% { box-shadow: 0 0 0 0 rgba(37,211,102,.55), 0 14px 34px -10px rgba(37,211,102,.7); } 70%,100% { box-shadow: 0 0 0 16px rgba(37,211,102,0), 0 14px 34px -10px rgba(37,211,102,.7); } }
+.wa-btn { animation: wa-pulse 2.4s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .wa-float, .wa-badge, .wa-msg, .wa-dot, .wa-btn { animation: none; }
+}
+
+/* "Book it yourself" section: futuristic console (aurora drift, rotating glow border, scan line, shimmer, flowing line) */
+@keyframes sb-aurora { 0%,100% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(6%,-8%,0) scale(1.15); } }
+.sb-aurora { animation: sb-aurora 14s ease-in-out infinite; }
+.sb-aurora-2 { animation: sb-aurora 18s ease-in-out -6s infinite reverse; }
+@keyframes sb-spin { to { transform: rotate(360deg); } }
+.sb-spin { animation: sb-spin 7s linear infinite; }
+@keyframes sb-scan { 0% { transform: translateY(-100%); opacity: 0; } 10%, 90% { opacity: 1; } 100% { transform: translateY(900%); opacity: 0; } }
+.sb-scan { animation: sb-scan 5.5s cubic-bezier(.4,0,.2,1) infinite; }
+@keyframes sb-shimmer { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(320%) skewX(-20deg); } }
+.sb-shimmer { animation: sb-shimmer 3.2s ease-in-out infinite; }
+@keyframes sb-flow { to { background-position: 40px 0; } }
+.sb-flow { animation: sb-flow 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .sb-aurora, .sb-aurora-2, .sb-spin, .sb-flow { animation: none !important; }
+  .sb-scan, .sb-shimmer { display: none; }
+}
+html.a11y-still .sb-scan, html.a11y-still .sb-shimmer { display: none; }
+
+/* Trip finder "smart match" orb: spinning gold/blue gradient with a soft breathing glow */
+@keyframes ai-orb-spin { to { transform: rotate(360deg); } }
+@keyframes ai-orb-glow { 0%,100% { box-shadow: 0 0 14px 0 rgba(215,181,118,.45); } 50% { box-shadow: 0 0 26px 4px rgba(108,139,224,.55); } }
+.ai-orb { background: radial-gradient(circle at 30% 30%, #fff8 0, transparent 35%), conic-gradient(from 0deg, #D7B576, #6C8BE0, #2DD4BF, #F3E6C9, #D7B576); animation: ai-orb-spin 6s linear infinite, ai-orb-glow 3s ease-in-out infinite; }
+.ai-orb::after { content: ""; position: absolute; inset: 22%; border-radius: 9999px; background: radial-gradient(circle, #061028 40%, transparent 72%); opacity: .55; }
+@media (prefers-reduced-motion: reduce) { .ai-orb { animation: none; } }
+html.a11y-still .ai-orb { animation: none; }
+
+/* Trip finder: answer cards pop in one after another (after the question "types" in) */
+.quiz-stagger .grid > * { animation: fade-up .5s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 45ms + 380ms); }
+.quiz-stagger .grid > :nth-child(1) { --i: 0; } .quiz-stagger .grid > :nth-child(2) { --i: 1; } .quiz-stagger .grid > :nth-child(3) { --i: 2; }
+.quiz-stagger .grid > :nth-child(4) { --i: 3; } .quiz-stagger .grid > :nth-child(5) { --i: 4; } .quiz-stagger .grid > :nth-child(6) { --i: 5; }
+.quiz-stagger .grid > :nth-child(7) { --i: 6; } .quiz-stagger .grid > :nth-child(8) { --i: 7; } .quiz-stagger .grid > :nth-child(9) { --i: 8; }
+.quiz-stagger .grid > :nth-child(10) { --i: 9; } .quiz-stagger .grid > :nth-child(11) { --i: 10; } .quiz-stagger .grid > :nth-child(12) { --i: 11; }
+@media (prefers-reduced-motion: reduce) { .quiz-stagger .grid > * { animation: none; } }
+html.a11y-still .quiz-stagger .grid > * { animation: none; }
+
+/* Phones AND tablets (iPad): the rotating gold border, drifting blurred glows, scan/shimmer sweeps and the pulsing
+   box-shadows repaint big areas every frame and make panels judder on mobile GPUs, so they stay still there.
+   (hover: none) catches touch tablets of any size, incl. iPad landscape / iPad Pro. */
+@media (max-width: 1024px), (hover: none) {
+  .sb-spin, .sb-aurora, .sb-aurora-2, .sb-flow, .wa-btn { animation: none !important; }
+  .sb-scan, .sb-shimmer { display: none; }
+  .ai-orb { animation: ai-orb-spin 6s linear infinite; } /* keep the cheap spin, drop the box-shadow "breathing" */
+}
+
+/* Nothing may stick out sideways: a decoration (glow, floating badge) poking past the screen edge lets phones and
+   tablets pan the whole page left/right, which looks like the page shaking. Each top-level block clips its own
+   horizontal overflow (clip keeps vertical overflow and position: sticky working). Older Safari without `clip`
+   falls back to hidden on body. */
+main > * { overflow-x: clip; }
+
+/* Off-screen sections (components/PauseOffscreen.tsx) freeze their animations: no work for things nobody sees. */
+main > [data-off] *, main > [data-off] *::before, main > [data-off] *::after { animation-play-state: paused !important; }
+@supports not (overflow: clip) { body { overflow-x: hidden; } main > * { overflow-x: hidden; } }
+
+/* Services trip photo: slow zoom when a new trip type is picked */
+@keyframes ken-burns { from { transform: scale(1.08); } to { transform: scale(1); } }
+.ken-burns { animation: ken-burns 6s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ken-burns { animation: none; } }
+.a11y-still .ken-burns { animation: none; }

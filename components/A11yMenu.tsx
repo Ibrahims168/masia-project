@@ -34,7 +34,8 @@ function apply(s: State) {
   c.toggle("a11y-still", s.still);
 }
 
-export function A11yMenu() {
+// Open it from anywhere: window.dispatchEvent(new Event("a11y-open")) (used by the phone menu).
+export function A11yMenu({ showButton = true }: { showButton?: boolean }) {
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
   const [s, setS] = useState<State>(EMPTY);
@@ -49,6 +50,12 @@ export function A11yMenu() {
     setS(n); apply(n);
     try { localStorage.setItem(KEY, JSON.stringify(n)); } catch {}
   };
+
+  useEffect(() => {
+    const o = () => setOpen(true);
+    addEventListener("a11y-open", o);
+    return () => removeEventListener("a11y-open", o);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -67,11 +74,11 @@ export function A11yMenu() {
 
   return (
     <div className="a11y-ui" dir={lang === "en" ? "ltr" : "rtl"}>
-      <button ref={btn} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="a11y-panel" aria-label={L.open[lang]} title={L.title[lang]}
+      {showButton && <button ref={btn} type="button" onClick={() => setOpen(!open)} aria-expanded={open} aria-controls="a11y-panel" aria-label={L.open[lang]} title={L.title[lang]}
         className="fixed bottom-5 start-4 z-50 grid h-12 w-12 place-items-center rounded-full bg-[#1B5FD9] text-white shadow-card ring-2 ring-white transition hover:scale-105 focus-visible:outline-offset-4">
         <Accessibility size={26} />
         {active && <span className="absolute -end-0.5 -top-0.5 h-3.5 w-3.5 rounded-full bg-[#D7B576] ring-2 ring-white" />}
-      </button>
+      </button>}
 
       {open && (
         <div ref={panel} id="a11y-panel" role="dialog" aria-label={L.title[lang]}

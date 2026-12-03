@@ -22,12 +22,15 @@ export function fmtRange(start: string, end: string, lang: Lang) {
 }
 
 // Range picker: first tap sets the start, second tap the end.
-export function Calendar({ start, end, lang, onChange, onDone }: {
+// single: one date only (e.g. a one-way transfer). labels: custom names for the two chips (e.g. Check-in / Check-out).
+export function Calendar({ start, end, lang, onChange, onDone, single = false, labels }: {
   start: string;
   end: string;
   lang: Lang;
   onChange: (start: string, end: string) => void;
   onDone: () => void;
+  single?: boolean;
+  labels?: [string, string];
 }) {
   const today = useMemo(() => iso(new Date()), []);
   const [view, setView] = useState(() => { const b = start ? parse(start) : new Date(); return new Date(b.getFullYear(), b.getMonth(), 1); });
@@ -46,7 +49,8 @@ export function Calendar({ start, end, lang, onChange, onDone }: {
   const picking = start && !end ? "end" : "start";
 
   function pick(s: string) {
-    if (!start || end || s <= start) onChange(s, "");
+    if (single) { onChange(s, ""); setTimeout(onDone, 280); }
+    else if (!start || end || s <= start) onChange(s, "");
     else { onChange(start, s); setTimeout(onDone, 280); }
   }
 
@@ -58,13 +62,15 @@ export function Calendar({ start, end, lang, onChange, onDone }: {
   );
 
   return (
-    <div className="w-[19rem] max-w-full" onMouseLeave={() => setHover("")}>
-      <div className="grid grid-cols-2 gap-2">
-        {chip(t.fStart[lang], start, picking === "start")}
-        {chip(t.fEnd[lang], end, picking === "end")}
-      </div>
+    <div className="w-full max-w-[22rem] lg:w-[19rem]" onMouseLeave={() => setHover("")}>
+      {!single && (
+        <div className="grid grid-cols-2 gap-2">
+          {chip(labels?.[0] ?? t.fStart[lang], start, picking === "start")}
+          {chip(labels?.[1] ?? t.fEnd[lang], end, picking === "end")}
+        </div>
+      )}
 
-      <div className="mt-4 flex items-center justify-between">
+      <div className={`${single ? "" : "mt-4 "}flex items-center justify-between`}>
         <button type="button" onClick={() => setView(new Date(y, m - 1, 1))} disabled={!canPrev} aria-label="Previous month"
           className="grid h-9 w-9 place-items-center rounded-full text-ink transition hover:bg-sand-100 disabled:pointer-events-none disabled:opacity-25">
           <Prev size={18} />

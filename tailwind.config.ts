@@ -5,6 +5,9 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // Small laptops: wide enough for the desktop layout but short (e.g. 1366x768, 1280x720). Used to make carousel sections fit one screen.
+      // `wide`: big desktop screens. (Arbitrary min-[…]/max-[…] variants don't work here because `short` is an object screen.)
+      screens: { short: { raw: "(min-width: 1024px) and (max-height: 860px)" }, wide: { raw: "(min-width: 1700px)" }, xs: { raw: "(min-width: 380px)" } },
       colors: {
         sand: { 50: "#FCFBF8", 100: "#F3EFE6", 200: "#EDE4D2", 300: "#E5E0D5", 400: "#E6CF9F" },
         gold: { DEFAULT: "#D7B576", deep: "#8C6A33", copper: "#CE9D72" },

@@ -6,9 +6,10 @@ import { useLang } from "@/lib/lang";
 
 // IANA time zone for each destination key in t.dest.
 export const ZONES: Record<string, string> = {
-  bangkok: "Asia/Bangkok", phuket: "Asia/Bangkok", krabi: "Asia/Bangkok",
+  bangkok: "Asia/Bangkok", phuket: "Asia/Bangkok", krabi: "Asia/Bangkok", samui: "Asia/Bangkok", phangan: "Asia/Bangkok",
   japan: "Asia/Tokyo", vietnam: "Asia/Ho_Chi_Minh", maldives: "Indian/Maldives",
   paris: "Europe/Paris", rome: "Europe/Rome", prague: "Europe/Prague", amsterdam: "Europe/Amsterdam", swiss: "Europe/Zurich", santorini: "Europe/Athens",
+  athens: "Europe/Athens", mykonos: "Europe/Athens", crete: "Europe/Athens", rhodes: "Europe/Athens", cyprus: "Asia/Nicosia", budapest: "Europe/Budapest",
 };
 
 /** Current time, ticking every 30 s. null until mounted (the server can't know the visitor's clock). */

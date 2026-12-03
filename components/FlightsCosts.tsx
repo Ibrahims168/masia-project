@@ -65,7 +65,7 @@ export function FlightsCosts() {
   const th = "px-4 py-3 text-start text-[12px] font-bold text-ink-soft";
 
   return (
-    <section id="flights" className="mx-auto max-w-6xl px-4 pt-16 sm:px-6 sm:pt-24">
+    <section id="flights" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24">
       <div className="mb-6 flex flex-col gap-5 lg:mb-8 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
         <Head tag={tr.tag[lang]} h={tr.h[lang]} l={tr.l[lang]} className="" />
         <div role="tablist" className="inline-flex self-start rounded-full border border-sand-300 bg-white p-1 shadow-soft lg:self-auto">

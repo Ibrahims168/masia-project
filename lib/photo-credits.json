@@ -138,5 +138,89 @@
     "license": "CC0",
     "artist": "先従隗始",
     "page": "https://commons.wikimedia.org/wiki/File:The_Chiune_Sugihara_Memorial_Hall_20210723_02.jpg"
+  },
+  {
+    "name": "athens",
+    "file": "Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "A.Savin",
+    "page": "https://commons.wikimedia.org/wiki/File:Attica_06-13_Athens_50_View_from_Philopappos_-_Acropolis_Hill.jpg"
+  },
+  {
+    "name": "mykonos",
+    "file": "Little_Venice,_Mykonos,_2024.jpg",
+    "license": "CC0",
+    "artist": "Julian Lupyan",
+    "page": "https://commons.wikimedia.org/wiki/File:Little_Venice,_Mykonos,_2024.jpg"
+  },
+  {
+    "name": "crete",
+    "file": "Aerial_view_of_Balos_Lagoon_on_the_island_of_Crete,_Greece.jpg",
+    "license": "CC BY 2.0",
+    "artist": "dronepicr",
+    "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Balos_Lagoon_on_the_island_of_Crete,_Greece.jpg"
+  },
+  {
+    "name": "rhodes",
+    "file": "Lindos_Rhodes_3.jpg",
+    "license": "CC0",
+    "artist": "Jebulon",
+    "page": "https://commons.wikimedia.org/wiki/File:Lindos_Rhodes_3.jpg"
+  },
+  {
+    "name": "cyprus",
+    "file": "Sea_caves_Cape_Greco_2.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "kallerna",
+    "page": "https://commons.wikimedia.org/wiki/File:Sea_caves_Cape_Greco_2.jpg"
+  },
+  {
+    "name": "budapest",
+    "file": "Hungarian_Parliament_Building_2023-9.jpg",
+    "license": "CC0",
+    "artist": "Pierre Blaché",
+    "page": "https://commons.wikimedia.org/wiki/File:Hungarian_Parliament_Building_2023-9.jpg"
+  },
+  {
+    "name": "samui",
+    "file": "Koh_Samui,_Island,_Beach,_Thailand.jpg",
+    "license": "CC BY 4.0",
+    "artist": "Vyacheslav Argenberg",
+    "page": "https://commons.wikimedia.org/wiki/File:Koh_Samui,_Island,_Beach,_Thailand.jpg"
+  },
+  {
+    "name": "phangan",
+    "file": "KoPhaNganMar2025_01.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Hagai Agmon-Snir حچاي اچمون-سنير חגי אגמון-שניר",
+    "page": "https://commons.wikimedia.org/wiki/File:KoPhaNganMar2025_01.jpg"
+  },
+  {
+    "name": "mission",
+    "file": "Long-tail_boats,_Tup_Island,_Krabi_Province_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Maksym Kozlenko",
+    "page": "https://commons.wikimedia.org/wiki/File:Long-tail_boats,_Tup_Island,_Krabi_Province_1.jpg"
+  },
+  {
+    "name": "thessaloniki",
+    "file": "The_White_Tower_of_Thessaloniki_-_1.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Annatsach",
+    "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_of_Thessaloniki_-_1.jpg"
+  },
+  {
+    "name": "bucharest",
+    "file": "Romanian_Athenaeum_(53691339096).jpg",
+    "license": "CC BY 2.0",
+    "artist": "Jorge Franganillo",
+    "page": "https://commons.wikimedia.org/wiki/File:Romanian_Athenaeum_(53691339096).jpg"
+  },
+  {
+    "name": "flight",
+    "file": "Sunset_view_from_an_airplane_window_above_the_clouds.jpg",
+    "license": "CC0",
+    "artist": "Salwa Farwaneh Dameh",
+    "page": "https://commons.wikimedia.org/wiki/File:Sunset_view_from_an_airplane_window_above_the_clouds.jpg"
   }
 ]

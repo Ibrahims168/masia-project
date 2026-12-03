@@ -1,16 +1,22 @@
 "use client";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpLeft, ArrowUpRight, ArrowLeft, ArrowRight, Plus, Instagram, ChevronDown, Sun, CloudSun, CloudRain, Heart, Hotel, Check, BadgeCheck, MapPinned, Package, PlaneTakeoff, MessageCircle, Facebook, X, Star, MapPin, Info as InfoIcon, CalendarDays, Wallet, Clock, PlaneLanding, Bus, Lightbulb, ChevronLeft, ChevronRight, HeartHandshake, PartyPopper, Users, Backpack, Plug, Languages, HandCoins } from "lucide-react";
-import { t, type Lang } from "@/lib/i18n";
-import { WHATSAPP, FORM_ENDPOINT, SOCIAL } from "@/lib/config";
+import { Phone, Mail as MailIcon } from "lucide-react";
+import { ArrowUpLeft, ArrowUpRight, ArrowLeft, ArrowRight, Plus, Instagram, ChevronDown, Sun, CloudSun, CloudRain, Heart, Hotel, Check, BadgeCheck, MapPinned, Package, PlaneTakeoff, MessageCircle, Facebook, X, Star, MapPin, Info as InfoIcon, CalendarDays, Wallet, Clock, PlaneLanding, Bus, Lightbulb, ChevronLeft, ChevronRight, HeartHandshake, PartyPopper, Users, Backpack, Plug, Languages, HandCoins, Quote, Sparkles } from "lucide-react";
+import { t, p, type Lang } from "@/lib/i18n";
+import { WHATSAPP, FORM_ENDPOINT, SOCIAL, PHONE, EMAIL } from "@/lib/config";
 import { NAV } from "@/lib/reviews";
 import { TRAVEL, tr as trT, GOOD, goodUi } from "@/lib/travel";
 import { legalUi } from "@/lib/legal";
+import { STR as LEAD_LABELS } from "@/lib/lead-email";
 import { useLang } from "@/lib/lang";
-import { Dropdown } from "@/components/Dropdown";
+import { useDragToClose } from "@/lib/useDragToClose";
+import { planTrip } from "@/lib/plan";
+import { DEST_FLAGS } from "@/lib/flags";
+import { Flags } from "@/components/visa-shared";
 import { Mark, Wordmark } from "@/components/Top";
 import { LocalTimes, useNow, timeIn, ZONES } from "@/components/LocalTime";
+import { Carousel, EASE, GLIDE_MS, mod } from "@/components/Carousel";
 import baseCredits from "@/lib/photo-credits.json";
 import sightCredits from "@/lib/sight-credits.json";
 const credits = [...baseCredits, ...(sightCredits as typeof baseCredits)];
@@ -20,23 +26,26 @@ export function Head({ tag, h, l, className = "mb-8 sm:mb-10" }: { tag: string; 
   return (
     <div data-reveal className={`mx-auto max-w-2xl text-center sm:mx-0 sm:text-start ${className}`}>
       <span className="inline-block rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-sand-50">{tag}</span>
-      <h2 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl">{h}</h2>
-      {l && <p className="mt-3 text-lg text-ink-soft">{l}</p>}
+      <h2 className="mt-4 text-3xl font-extrabold leading-tight sm:text-5xl short:text-4xl">{h}</h2>
+      {l && <p className="mt-3 text-lg text-ink-soft short:mt-2 short:text-base">{l}</p>}
     </div>
   );
 }
-const wrap = "mx-auto max-w-6xl px-4 sm:px-6";
+const wrap = "mx-auto max-w-7xl px-4 sm:px-6";
 
 type Dest = (typeof t.dest)[number];
 
 // Pop-up guide for one destination: bottom sheet on phones, centred window on larger screens.
 // Currency symbol from the English currency name.
-const CUR_SYM: Record<string, string> = { EUR: "€", THB: "฿", JPY: "¥", VND: "₫", CZK: "Kč", CHF: "₣", MVR: "Rf", LKR: "Rs" };
+const CUR_SYM: Record<string, string> = { EUR: "€", THB: "฿", JPY: "¥", VND: "₫", CZK: "Kč", CHF: "₣", MVR: "Rf", LKR: "Rs", HUF: "Ft" };
 const curSymbol = (en: string) => CUR_SYM[en.match(/(([A-Z]{3}))/)?.[1] ?? ""] ?? "";
 
 function DestModal({ d, lang, onClose, onPrev, onNext }: { d: Dest; lang: Lang; onClose: () => void; onPrev?: () => void; onNext?: () => void }) {
-  const closeBtn = useRef<HTMLButtonElement>(null);
   const dialog = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const bodyScroll = useRef<HTMLDivElement>(null);
+  // phones (bottom sheet): pull down from the top to close
+  useDragToClose(panel, onClose, { scroller: bodyScroll, media: "(max-width: 639px)" });
   const now = useNow();
   const Arrow = lang === "en" ? ArrowRight : ArrowLeft;
   useEffect(() => {
@@ -56,7 +65,7 @@ function DestModal({ d, lang, onClose, onPrev, onNext }: { d: Dest; lang: Lang; 
   function plan() {
     onClose();
     window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { msg: d.n[lang], dest: d.form } }));
-    setTimeout(() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" }), 50);
+    setTimeout(() => planTrip(`${d.n[lang]}, ${d.c[lang]}`), 50); // up to the search form, destination filled in
   }
 
   const tr = TRAVEL[d.k];
@@ -85,25 +94,26 @@ function DestModal({ d, lang, onClose, onPrev, onNext }: { d: Dest; lang: Lang; 
           <I size={26} />
         </button>
       ))}
-      <div className="sheet-in relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-card [will-change:transform] sm:mx-20 sm:max-w-5xl sm:rounded-[1.75rem]">
+      <div ref={panel} className="sheet-in relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[1.75rem] bg-white shadow-card [will-change:transform] sm:mx-20 sm:max-w-5xl sm:rounded-[1.75rem]">
         {/* Banner */}
         <div className="relative h-48 shrink-0 sm:h-60">
           <Image key={d.k} src={`/img/${d.img}.jpg`} alt={d.n[lang]} fill sizes="(max-width:640px) 100vw, 1024px" className="fade-in object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#051127]/90 via-[#051127]/25 to-transparent" />
           <span className="absolute left-1/2 top-2.5 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/70 sm:hidden" />
-          <button ref={closeBtn} type="button" onClick={onClose} aria-label="Close"
-            className="absolute end-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft transition hover:bg-white">
+          {/* X on tablet/desktop only (phones swipe down to close) */}
+          <button type="button" onClick={onClose} aria-label="Close"
+            className="absolute end-4 top-4 z-20 hidden h-10 w-10 place-items-center rounded-full bg-white/90 text-ink shadow-soft transition hover:rotate-90 hover:bg-white sm:grid">
             <X size={20} />
           </button>
           <div className="absolute inset-x-0 bottom-0 p-5 text-white sm:p-8">
-            <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink">{d.c[lang]}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink"><Flags codes={DEST_FLAGS[d.k]} size={12} />{d.c[lang]}</span>
             <h3 id="dest-title" className="mt-2 text-3xl font-extrabold sm:text-5xl">{d.n[lang]}</h3>
             <p className="mt-1.5 max-w-2xl text-sm text-white/85 sm:text-base">{d.d[lang]}</p>
           </div>
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+        <div ref={bodyScroll} className="overflow-y-auto overscroll-contain [scrollbar-width:thin]">
           {/* Key facts */}
           <dl className="grid grid-cols-2 border-b border-sand-300 sm:grid-cols-4">
             {facts.map((f, i) => { const { Icon, label, value, ltr } = f as typeof f & { ltr?: boolean }; return (
@@ -205,75 +215,49 @@ function DestModal({ d, lang, onClose, onPrev, onNext }: { d: Dest; lang: Lang; 
   );
 }
 
+// Destinations: Europe / Asia switch + infinite carousel (shared with Packages, see components/Carousel.tsx).
 export function Destinations() {
   const { lang } = useLang();
-  const Arr = lang === "en" ? ArrowUpRight : ArrowUpLeft;
+  const rtl = lang !== "en";
+  const Arr = rtl ? ArrowUpLeft : ArrowUpRight;
   const [region, setRegion] = useState<"asia" | "europe">("europe");
-  const list = t.dest.filter((d) => d.r === region);
-  const [open, setOpen] = useState(0);
-  const hoverT = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const hoverOpen = (i: number) => { clearTimeout(hoverT.current); hoverT.current = setTimeout(() => setOpen(i), 140); };
   const [sel, setSel] = useState<Dest | null>(null);
-  const row = useRef<HTMLDivElement>(null);
-  const last = list.length - 1;
-  // Cards mounted after a switch missed the scroll-reveal pass, so show them straight away.
-  const [switched, setSwitched] = useState(false);
-  const pick = (r: "asia" | "europe") => { setSwitched(true); setRegion(r); setOpen(0); row.current?.scrollTo({ left: 0 }); };
-
-  // Arrows: open the next/previous destination and glide it into view (only the row scrolls).
-  const go = (i: number) => {
-    const n = Math.max(0, Math.min(last, i));
-    setOpen(n);
-    const el = row.current, card = el?.children[n] as HTMLElement | undefined;
-    if (!el || !card) return;
-    setTimeout(() => {
-      const r = el.getBoundingClientRect(), c = card.getBoundingClientRect();
-      el.scrollBy({ left: c.left - r.left - (r.width - c.width) / 2, behavior: "smooth" });
-    }, 120);
-  };
-  const Prev = lang === "en" ? ChevronLeft : ChevronRight;
-  const Next = lang === "en" ? ChevronRight : ChevronLeft;
+  const list = t.dest.filter((d) => d.r === region);
+  const N = list.length;
 
   return (
-    <section id="destinations" className={`${wrap} pt-16 sm:pt-24`}>
-      <div className="mb-8 flex flex-col gap-5 lg:mb-10 lg:flex-row lg:items-end lg:justify-between lg:gap-10">
-        <Head tag={t.destTag[lang]} h={t.destH[lang]} l={t.destL[lang]} className="" />
+    <section id="destinations" className="pt-16 sm:pt-24 short:pt-14">
+      <div className={`${wrap} mb-8 flex flex-col gap-5 lg:mb-10 short:mb-4 lg:flex-row lg:items-end lg:justify-between lg:gap-10`}>
+        <Head tag={t.destTag[lang]} h={t.destH[lang]} l={t.destBest[lang]} className="" />
         <div className="flex flex-col items-center gap-3 sm:items-start lg:items-end">
-      <div data-reveal role="tablist" className="inline-flex rounded-full border border-sand-300 bg-white p-1 shadow-soft">
-        {(["europe", "asia"] as const).map((r) => (
-          <button key={r} type="button" role="tab" aria-selected={region === r} onClick={() => pick(r)}
-            className={`rounded-full px-6 py-2 text-sm font-bold transition ${region === r ? "bg-[#0B1A3D] text-white shadow-soft" : "text-ink-soft hover:text-ink"}`}>
-            {t.regions[r][lang]}
-          </button>
-        ))}
-      </div>
-      <LocalTimes region={region} />
+          <div data-reveal role="tablist" className="inline-flex rounded-full border border-sand-300 bg-white p-1 shadow-soft">
+            {(["europe", "asia"] as const).map((r) => (
+              <button key={r} type="button" role="tab" aria-selected={region === r} onClick={() => setRegion(r)}
+                className={`rounded-full px-6 py-2 text-sm font-bold transition ${region === r ? "bg-[#0B1A3D] text-white shadow-soft" : "text-ink-soft hover:text-ink"}`}>
+                {t.regions[r][lang]}
+              </button>
+            ))}
+          </div>
+          <LocalTimes region={region} />
         </div>
       </div>
-      <div className="relative">
-        {/* Arrows on both sides, vertically centred on the cards */}
-        {[{ f: false, I: Prev, off: open === 0 }, { f: true, I: Next, off: open === last }].map(({ f, I, off }) => (
-          <button key={String(f)} type="button" onClick={() => go(open + (f ? 1 : -1))} disabled={off} aria-label={f ? "Next" : "Previous"}
-            className={`absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-sand-300 bg-white/95 text-ink shadow-card backdrop-blur transition hover:scale-105 hover:border-gold hover:bg-gold disabled:pointer-events-none disabled:opacity-0 md:grid ${f ? "-end-5" : "-start-5"}`}>
-            <I size={22} />
-          </button>
-        ))}
-      <div ref={row}
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto overscroll-x-contain px-4 pb-3 md:mx-0 md:h-[480px] md:snap-none md:gap-3 md:px-0">
-        {list.map((d, i) => {
-          const on = open === i;
-          return (
-            <button key={d.k} type="button" data-reveal data-in={switched ? "" : undefined} style={{ "--d": `${i * 70}ms` } as React.CSSProperties}
-              onMouseEnter={() => hoverOpen(i)} onMouseLeave={() => clearTimeout(hoverT.current)} onFocus={() => setOpen(i)} onClick={() => setSel(d)} aria-haspopup="dialog"
-              className={`group relative h-[380px] w-[78%] shrink-0 snap-start overflow-hidden rounded-3xl text-start shadow-soft transition-[width,box-shadow] duration-[900ms] ease-[cubic-bezier(.65,0,.35,1)] hover:shadow-card md:h-full ${on ? "md:w-[46%]" : "md:w-[15.5%]"}`}>
-              <Image src={`/img/${d.img}.jpg`} alt={d.n[lang]} fill sizes="(max-width:768px) 78vw, 50vw" className={`object-cover transition-transform duration-[1200ms] ease-out ${on ? "md:scale-105" : ""}`} />
-              <div className={`absolute inset-0 bg-gradient-to-t from-black/80 via-black/15 to-black/20 transition-opacity duration-500 ${on ? "" : "md:from-black/70 md:via-black/40"}`} />
-              <span className={`absolute start-4 top-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink transition-opacity duration-300 ${on ? "" : "md:opacity-0"}`}>{d.c[lang]}</span>
-              <div className="absolute inset-x-0 bottom-0 p-5 text-white md:p-6">
-                <h3 className={`font-extrabold leading-tight transition-all duration-700 ease-[cubic-bezier(.65,0,.35,1)] ${on ? "text-3xl md:text-4xl" : "text-3xl md:text-xl"}`}>{d.n[lang]}</h3>
-                <div className={`transition-all ${on ? "duration-700 delay-300 md:max-h-48 md:opacity-100" : "duration-300 md:max-h-0 md:opacity-0"} md:overflow-hidden`}>
-                  <p className="mt-1 max-w-md text-sm text-white/85">{d.d[lang]}</p>
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+
+      <Carousel items={list} keyOf={(d) => d.k} nameOf={(d) => d.n[lang]} label={t.destTag[lang]} resetKey={region} paused={!!sel} onOpen={setSel}
+        render={(d, on) => (
+          <>
+            <Image src={`/img/${d.img}.jpg`} alt="" fill draggable={false} sizes="(max-width:640px) 80vw, (max-width:1024px) 42vw, 400px"
+              className="pointer-events-none object-cover"
+              style={{ transform: `scale(${on ? 1.02 : 1.15})`, transition: `transform 1400ms ${EASE}` }} />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#051127]/90 via-[#051127]/20 to-transparent" />
+            <div className="absolute inset-0 bg-[#051127]" style={{ opacity: on ? 0 : 0.35, transition: `opacity ${GLIDE_MS}ms ${EASE}` }} />
+            <span className="absolute start-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink backdrop-blur"
+              style={{ opacity: on ? 1 : 0, transform: `translateY(${on ? 0 : -8}px)`, transition: `all 600ms ${EASE} ${on ? 250 : 0}ms` }}><Flags codes={DEST_FLAGS[d.k]} size={12} />{d.c[lang]}</span>
+            <div className="absolute inset-x-0 bottom-0 p-6 text-white lg:p-5">
+              <h3 className="text-3xl font-extrabold leading-tight sm:text-4xl lg:text-[1.7rem]">{d.n[lang]}</h3>
+              <div className="grid" style={{ gridTemplateRows: on ? "1fr" : "0fr", opacity: on ? 1 : 0, transition: `grid-template-rows 700ms ${EASE}, opacity 500ms ${EASE} ${on ? 300 : 0}ms` }}>
+                <div className="overflow-hidden">
+                  <p className="mt-2 line-clamp-2 max-w-md text-sm leading-relaxed text-white/85">{d.d[lang]}</p>
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-gold px-3 py-1 text-xs font-bold text-ink">{t.bestTime[lang]}: {d.b[lang]}</span>
                     <span className="flex items-center gap-1.5 rounded-full bg-white py-1.5 pe-1.5 ps-3.5 text-[13px] font-bold text-ink transition group-hover:bg-gold">
                       {t.dmOpen[lang]}<span className="grid h-7 w-7 place-items-center rounded-full bg-ink/10 transition duration-300 group-hover:rotate-45"><Arr size={15} /></span>
@@ -281,25 +265,14 @@ export function Destinations() {
                   </div>
                 </div>
               </div>
-            </button>
-          );
-        })}
-      </div>
-      </div>
-      {/* Dots under the cards */}
-      <div className="mt-4 hidden justify-center md:flex">
-        <div className="flex gap-1.5">
-          {list.map((d, i) => (
-            <button key={d.k} type="button" onClick={() => go(i)} aria-label={d.n[lang]} className="grid h-5 place-items-center px-0.5">
-              <span className={`block h-1.5 rounded-full transition-all duration-500 ${i === open ? "w-6 bg-gold" : "w-1.5 bg-sand-300 hover:bg-ink-soft"}`} />
-            </button>
-          ))}
-        </div>
-      </div>
+            </div>
+          </>
+        )} />
+
       {sel && (() => {
         const i = list.findIndex((x) => x.k === sel.k);
         return <DestModal d={sel} lang={lang} onClose={() => setSel(null)}
-          onPrev={i > 0 ? () => setSel(list[i - 1]) : undefined} onNext={i < list.length - 1 ? () => setSel(list[i + 1]) : undefined} />;
+          onPrev={() => setSel(list[mod(i - 1, N)])} onNext={() => setSel(list[mod(i + 1, N)])} />;
       })()}
     </section>
   );
@@ -338,27 +311,59 @@ export function Services() {
 
       {/* Selected trip */}
       <div key={x.k} data-reveal className="fade-up mt-4 grid overflow-hidden rounded-[1.75rem] bg-white shadow-card ring-1 ring-sand-300 sm:mt-5 lg:grid-cols-[1fr_1.15fr]">
-        {/* Photo */}
-        <div className="relative h-36 sm:h-64 lg:h-auto lg:min-h-[420px]">
-          <Image src={`/img/travel/${x.img}.jpg`} alt={x.h[lang]} fill sizes="(max-width:1024px) 100vw, 520px" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent lg:bg-none" />
+        {/* Photo with the title + description on it (saves a whole block of height on phones) */}
+        <div className="relative flex h-60 flex-col justify-end overflow-hidden sm:h-72 lg:h-auto lg:min-h-[440px]">
+          <Image src={`/img/travel/${x.img}.jpg`} alt="" fill sizes="(max-width:1024px) 100vw, 520px" className="ken-burns object-cover" />
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#061028] via-[#061028]/60 to-transparent" />
+          <span className="absolute end-3 top-3 rounded-full bg-black/35 px-2.5 py-1 text-[11px] font-bold text-white/90 ring-1 ring-white/20 backdrop-blur-md" dir="ltr">
+            {cur + 1} / {t.tt.length}
+          </span>
+          <div className="relative p-4 text-white sm:p-7">
+            {(() => { const Icon = ttIcons[x.k as keyof typeof ttIcons]; return (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12px] font-bold ring-1 ring-white/25 backdrop-blur-md">
+                <Icon size={14} style={{ color: accent }} />{x.t[lang]}
+              </span>
+            ); })()}
+            <h3 className="mt-2 text-[1.7rem] font-extrabold leading-tight drop-shadow-[0_2px_10px_rgba(0,0,0,.5)] sm:text-4xl">{x.h[lang]}</h3>
+            <p className="mt-1.5 max-w-md text-[14px] leading-relaxed text-white/85 sm:text-base">{x.d[lang]}</p>
+          </div>
         </div>
 
         {/* Content */}
         <div className="flex flex-col p-4 sm:p-8">
-          <h3 className="text-2xl font-extrabold leading-tight sm:text-3xl">{x.h[lang]}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink-soft sm:text-base">{x.d[lang]}</p>
-
-          <p className="mt-4 text-xs font-bold uppercase tracking-[.16em] text-ink-soft sm:mt-5">{t.ttWe[lang]}</p>
-          <ul className="mt-2 grid sm:mt-3 sm:grid-cols-2 sm:gap-2">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[.16em] text-ink-soft">
+            <span aria-hidden className="h-3.5 w-1 rounded-full" style={{ background: accent }} />{t.ttWe[lang]}
+          </p>
+          {/* 2 columns even on phones: short chips, so all 6 fit without scrolling */}
+          <ul className="mt-3 grid grid-cols-2 gap-2">
             {x.pts.map((pt, i) => (
-              <li key={i} className="flex items-start gap-2 border-b border-sand-200 py-2 text-sm font-semibold leading-snug last:border-0 sm:rounded-xl sm:border-0 sm:bg-sand-50 sm:p-3 sm:ring-1 sm:ring-sand-200">
-                <Check size={15} strokeWidth={3} className="mt-px shrink-0" style={{ color: accent }} />{pt[lang]}
+              <li key={i} className="flex items-start gap-2 rounded-xl bg-sand-50 p-2.5 text-[13px] font-semibold leading-snug ring-1 ring-sand-200 sm:p-3 sm:text-sm">
+                <span className="mt-px grid size-4 shrink-0 place-items-center rounded-full sm:size-5" style={{ background: `${accent}22` }}>
+                  <Check size={11} strokeWidth={3.5} style={{ color: accent }} />
+                </span>
+                {pt[lang]}
               </li>
             ))}
           </ul>
 
-          <a href="#contact" onClick={plan}
+          {/* the pitch: two sentences on what this trip type gets, in a soft accent-tinted card with vibe tags */}
+          <div className="relative mt-4 overflow-hidden rounded-2xl p-4 ring-1 sm:mt-5 sm:p-5"
+            style={{ background: `linear-gradient(135deg, ${accent}1f, ${accent}08 55%, transparent)`, ["--tw-ring-color" as string]: `${accent}40` }}>
+            <Quote aria-hidden size={64} strokeWidth={1.2} className="pointer-events-none absolute -end-2 -top-2 rotate-180 opacity-[.12]" style={{ color: accent }} />
+            <p className="flex items-center gap-1.5 text-[12px] font-extrabold" style={{ color: accent }}>
+              <Sparkles size={14} />{t.ttPitch[lang]}
+            </p>
+            <p className="relative mt-2 text-[14.5px] font-medium leading-relaxed text-ink sm:text-[15.5px]">{x.pitch[lang]}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {x.tags.map((tg, i) => (
+                <span key={i} className="rounded-full bg-white px-2.5 py-1 text-[12px] font-bold text-ink shadow-[0_4px_12px_-8px_rgba(5,17,39,.4)] ring-1 ring-sand-200">
+                  <span style={{ color: accent }}>#</span>{tg[lang]}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <a href="#plan-search" onClick={plan}
             className={`mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl px-6 py-3.5 font-extrabold shadow-soft transition hover:-translate-y-0.5 hover:brightness-105 sm:mt-6 lg:mt-auto ${romantic ? "bg-gradient-to-r from-[#F4A6C0] to-[#E8799F] text-[#3a0f22]" : "bg-gradient-to-r from-[#D7B576] to-[#C2935F] text-ink"}`}>
             {t.ttCta[lang]} · {x.t[lang]}<Arrow size={18} />
           </a>
@@ -380,7 +385,7 @@ export function WhyUs() {
           <div>
             <span className="text-xs font-bold uppercase tracking-[.2em] text-[#D7B576]">{t.whyTag[lang]}</span>
             <h3 className="mt-2 text-2xl font-extrabold leading-tight sm:text-3xl">{t.whyH[lang]}</h3>
-            <a href="#contact" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D7B576] to-[#C2935F] px-5 py-3 text-sm font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 hover:brightness-105">
+            <a href="#plan-search" className="mt-5 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#D7B576] to-[#C2935F] px-5 py-3 text-sm font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 hover:brightness-105">
               {t.plan[lang]}<Arrow size={16} />
             </a>
           </div>
@@ -441,7 +446,7 @@ export function Info() {
 
   function plan() {
     window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { msg: `${d.n[lang]} · ${t.monthL[m][lang]}`, dest: d.form } }));
-    document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" });
+    planTrip(d.n[lang]); // up to the search form, destination filled in
   }
 
   return (
@@ -564,10 +569,10 @@ export function Faq() {
   const [open, setOpen] = useState(0);
   return (
     <section id="faq" className={`${wrap} pt-16 sm:pt-24`}>
-      <div className="grid gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
+      <div className="grid gap-5 sm:gap-8 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
         <div className="flex flex-col items-center sm:items-start lg:sticky lg:top-28 lg:self-start">
-          <Head tag={t.faqTag[lang]} h={t.faqH[lang]} l={t.faqL[lang]} />
-          <a href="#contact" data-reveal className="-mt-2 inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-sand-50 shadow-soft transition hover:-translate-y-0.5 hover:bg-gold hover:text-ink">
+          <Head tag={t.faqTag[lang]} h={t.faqH[lang]} l={t.faqL[lang]} className="sm:mb-10" />
+          <a href="#contact" data-reveal className="-mt-2 hidden sm:inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-3 text-sm font-bold text-sand-50 shadow-soft transition hover:-translate-y-0.5 hover:bg-gold hover:text-ink">
             <MessageCircle size={17} />{t.faqAsk[lang]}
           </a>
         </div>
@@ -598,21 +603,114 @@ export function Faq() {
   );
 }
 
+// Contact form: labels for the trip summary card.
+const CT = {
+  yours: p("Your trip", "رحلتك", "הטיול שלכם"),
+  remove: p("Remove", "إزالة", "הסרה"),
+  more: p("Anything else to add?", "هل تريد إضافة شيء؟", "רוצים להוסיף משהו?"),
+  morePh: p("Special requests, children's ages, hotel wishes…", "طلبات خاصة، أعمار الأطفال، تفضيلات الفندق…", "בקשות מיוחדות, גילאי הילדים, העדפות למלון…"),
+};
+const TRIP_ROWS: { k: string; Icon: React.ElementType }[] = [
+  { k: "dest", Icon: MapPin }, { k: "from", Icon: PlaneTakeoff }, { k: "pickup", Icon: MapPin }, { k: "drop", Icon: PlaneLanding },
+  { k: "dates", Icon: CalendarDays }, { k: "time", Icon: Clock }, { k: "travellers", Icon: Users }, { k: "rooms", Icon: Hotel },
+  { k: "bags", Icon: Backpack }, { k: "vehicle", Icon: Bus }, { k: "stay", Icon: Hotel }, { k: "length", Icon: Clock },
+  { k: "interests", Icon: Heart }, { k: "region", Icon: MapPinned }, { k: "budget", Icon: Wallet }, { k: "passport", Icon: BadgeCheck },
+];
+// Summary of what the visitor chose in the search card or the trip quiz.
+function TripCard({ trip, lang, onClear }: { trip: Record<string, string>; lang: Lang; onClear: () => void }) {
+  const rows = TRIP_ROWS.filter((r) => trip[r.k]);
+  const label = (k: string) => (LEAD_LABELS as unknown as Record<string, Record<Lang, string>>)[k]?.[lang] ?? k;
+  return (
+    <div className="pop-in overflow-hidden rounded-2xl border border-gold/50 bg-gradient-to-br from-sand-50 to-white">
+      <div className="flex items-center justify-between gap-3 border-b border-sand-300 bg-sand-100/70 px-4 py-2.5">
+        <p className="flex min-w-0 items-center gap-2 text-sm font-extrabold text-ink">
+          <Check size={16} strokeWidth={3} className="shrink-0 text-gold-deep" />{CT.yours[lang]}
+          {trip.type && <span className="truncate rounded-full bg-ink px-2.5 py-0.5 text-[11.5px] font-bold text-white">{trip.type}</span>}
+        </p>
+        <button type="button" onClick={onClear} className="flex shrink-0 items-center gap-1 text-xs font-bold text-ink-soft transition hover:text-ink"><X size={14} />{CT.remove[lang]}</button>
+      </div>
+      <dl className="grid gap-x-5 gap-y-3 p-4 sm:grid-cols-2">
+        {rows.map(({ k, Icon }) => (
+          <div key={k} className="flex min-w-0 items-start gap-2.5">
+            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-gold-deep ring-1 ring-sand-300"><Icon size={15} /></span>
+            <span className="min-w-0">
+              <dt className="text-[11.5px] font-semibold text-ink-soft">{label(k)}</dt>
+              <dd className="text-sm font-bold leading-snug text-ink" dir="auto">{trip[k]}</dd>
+            </span>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
+// Destination field: type anything, or pick a suggestion. Sends the English name when it matches a list item
+// (so the e-mail shows it in the right language), otherwise exactly what the visitor typed.
+function DestCombo({ value, onChange, lang, inputClass }: { value: string; onChange: (v: string) => void; lang: Lang; inputClass: string }) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const q = value.trim().toLowerCase();
+  const opts = t.destOpts.filter((o) => !q || [o.en, o.he, o.ar].some((x) => x.toLowerCase().includes(q)));
+  const match = t.destOpts.find((o) => [o.en, o.he, o.ar].includes(value.trim()));
+  const pick = (i: number) => { onChange(opts[i][lang]); setOpen(false); };
+  function onKey(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setActive((a) => Math.min(a + 1, opts.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)); }
+    else if (e.key === "Enter" && open && opts[active]) { e.preventDefault(); pick(active); }
+    else if (e.key === "Escape") setOpen(false);
+  }
+  return (
+    <div className="relative">
+      <input type="hidden" name="destination" value={match ? match.en : value.trim()} />
+      <input value={value} placeholder={t.fDestPh[lang]} autoComplete="off" maxLength={120} role="combobox" aria-expanded={open} aria-autocomplete="list" aria-label={t.fDestination[lang]}
+        onChange={(e) => { onChange(e.target.value); setOpen(true); setActive(0); }}
+        onFocus={() => setOpen(true)} onBlur={() => setOpen(false)} onKeyDown={onKey}
+        className={`${inputClass} pe-10`} />
+      <ChevronDown size={16} className={`pointer-events-none absolute end-4 top-[calc(50%+3px)] -translate-y-1/2 text-ink-soft transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+      {open && opts.length > 0 && (
+        <ul role="listbox" className="pop-in absolute inset-x-0 top-full z-40 mt-2 max-h-64 overflow-auto overscroll-contain rounded-2xl border border-sand-300 bg-white p-1.5 font-normal shadow-card">
+          {opts.map((o, i) => (
+            <li key={o.en} role="option" aria-selected={i === active} onMouseDown={(e) => e.preventDefault()} onMouseEnter={() => setActive(i)} onClick={() => pick(i)}
+              className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors ${i === active ? "bg-sand-100" : ""} ${match?.en === o.en ? "font-bold text-gold-deep" : "text-ink"}`}>
+              {o[lang]}{match?.en === o.en && <Check size={15} className="shrink-0" />}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function Contact() {
   const { lang } = useLang();
   const [s, setS] = useState<"idle" | "busy" | "ok" | "err">("idle");
   const [msg, setMsg] = useState("");
   const [dest, setDest] = useState("");
+  const [flash, setFlash] = useState(false);
+  const [trip, setTrip] = useState<Record<string, string> | null>(null); // planner / quiz answers, shown as a summary card
+  const [auto, setAuto] = useState(""); // text the trip planner pre-filled, so the e-mail can show only what the visitor added
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     const h = (e: Event) => {
-      const d = (e as CustomEvent).detail as { msg: string; dest: string };
-      setMsg(d.msg);
+      const d = (e as CustomEvent).detail as { msg: string; dest: string; trip?: object };
+      // With trip answers: show them as a card and leave the message box free. Otherwise pre-fill the message.
+      setTrip(d.trip ? (d.trip as Record<string, string>) : null);
+      setMsg(d.trip ? "" : d.msg);
+      setAuto("");
       const m = t.destOpts.find((o) => d.dest && [o.en, o.ar, o.he].includes(d.dest));
-      if (m) setDest(m.en);
+      setDest(m ? m[lang] : d.dest || "");
+      // Once the smooth scroll lands, flash the form so it's obvious what to do next. The cursor goes into the first
+      // field only with a mouse: on phones that would pop the keyboard open over the form before the visitor taps anything.
+      setTimeout(() => {
+        if (matchMedia("(hover: hover) and (pointer: fine)").matches)
+          formRef.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus({ preventScroll: true });
+        setFlash(true);
+        setTimeout(() => setFlash(false), 1600);
+      }, 700);
     };
     window.addEventListener("tv-prefill", h);
     return () => window.removeEventListener("tv-prefill", h);
-  }, []);
+  }, [lang]);
   async function go(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
@@ -620,28 +718,67 @@ export function Contact() {
     if (!FORM_ENDPOINT) return setS("err");
     setS("busy");
     try {
-      const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...fd, _subject: "Masia: new trip request" }) });
+      const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...fd, kind: "trip", lang, _subject: "Masia: new trip request" }) });
       setS(r.ok ? "ok" : "err");
-      if (r.ok) { form.reset(); setMsg(""); }
+      if (r.ok) { form.reset(); setMsg(""); setTrip(null); setAuto(""); setDest(""); }
     } catch { setS("err"); }
   }
   const inp = "mt-1.5 w-full rounded-xl border border-sand-300 bg-sand-50 px-4 py-3 font-normal outline-none transition placeholder:text-ink-soft/50 focus:border-gold focus:bg-white focus:ring-4 focus:ring-gold/15";
   const Arrow = lang === "en" ? ArrowRight : ArrowLeft;
   return (
-    <section id="contact" className={`${wrap} py-16 sm:py-24`}>
-      <div data-reveal className="grid overflow-hidden rounded-[2rem] bg-white shadow-card lg:grid-cols-[1fr_1.45fr]">
-        {/* Side panel */}
-        <div className="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#16295A] via-[#0B1A3D] to-[#051127] p-6 text-white sm:p-10">
+    <section id="contact" className={`${wrap} pb-16 pt-16 sm:pb-24 sm:pt-24 short:pt-14`}>
+      <div data-reveal className="grid overflow-hidden rounded-[1.75rem] bg-white shadow-card ring-1 ring-sand-300/70 sm:rounded-[2.5rem] lg:grid-cols-[0.85fr_1.4fr]">
+        {/* Side panel: what happens after you send the form */}
+        <div className="relative flex flex-col overflow-hidden bg-gradient-to-br from-[#16295A] via-[#0B1A3D] to-[#051127] p-6 text-white sm:p-9 short:sm:p-7">
           <Mark className="pointer-events-none absolute -bottom-10 -end-10 h-56 w-56 text-white/[.05]" />
           <div className="pointer-events-none absolute -start-16 -top-16 h-56 w-56 rounded-full bg-[#D7B576]/15 blur-3xl" />
-          <span className="relative inline-block self-start rounded-full bg-[#D7B576] px-4 py-1.5 text-xs font-bold text-ink">{t.cTag[lang]}</span>
-          <h2 className="relative mt-4 text-3xl font-extrabold leading-tight sm:text-4xl">{t.cH[lang]}</h2>
-          <p className="relative mt-3 leading-relaxed text-white/75">{t.cL[lang]}</p>
-          <span className="relative mt-6 inline-flex items-center gap-2 text-sm font-semibold text-white/70 lg:mt-auto lg:pt-8"><BadgeCheck size={17} className="text-[#D7B576]" />{t.certBadge[lang]}</span>
+          {/* heading: here on desktop; on phones it sits on top of the form instead (the form comes first there) */}
+          <span className="relative hidden w-fit items-center rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-[#E9D3A6] ring-1 ring-white/15 lg:inline-flex">{t.cTag[lang]}</span>
+          <h2 className="relative mt-4 hidden text-[2.4rem] font-extrabold leading-[1.12] lg:block">{t.cH[lang]}</h2>
+          <p className="relative mt-2 hidden text-[15px] leading-relaxed text-white/70 lg:block">{t.cL[lang]}</p>
+
+          <p className="relative text-xs font-bold uppercase tracking-[.16em] text-[#D7B576] lg:mt-7 short:lg:mt-5">{t.cNextH[lang]}</p>
+          <ol className="relative mt-4 grid gap-3">
+            {t.cNext.map((x, i) => (
+              <li key={i} className="flex items-center gap-3">
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-sm font-extrabold text-[#D7B576] ring-1 ring-white/15" dir="ltr">{i + 1}</span>
+                <span className="font-semibold leading-snug text-white/85">{x[lang]}</span>
+              </li>
+            ))}
+          </ol>
+
+          {/* Direct contact: for visitors who'd rather call or e-mail than fill in the form */}
+          <div className="relative mt-7 lg:mt-auto lg:pt-8 short:mt-5 short:lg:pt-5">
+            <p className="text-sm font-bold text-white/70">{t.cDirect[lang]}</p>
+            <div className="mt-3 grid gap-2">
+              {[
+                { href: `tel:+${WHATSAPP}`, Icon: Phone, label: t.cCall[lang], value: PHONE },
+                { href: `mailto:${EMAIL}`, Icon: MailIcon, label: t.cMail[lang], value: EMAIL },
+              ].map(({ href, Icon, label, value }) => (
+                <a key={href} href={href} className="group flex items-center gap-3 rounded-2xl bg-white/[.06] px-3.5 py-2.5 ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-[#D7B576]/50">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[#F3E6C9] to-[#D7B576] text-ink"><Icon size={17} /></span>
+                  <span className="min-w-0">
+                    <span className="block text-xs font-semibold text-white/60">{label}</span>
+                    <span dir="ltr" className="block truncate text-[15px] font-extrabold text-white">{value}</span>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <span className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-white/70"><BadgeCheck size={17} className="text-[#D7B576]" />{t.certBadge[lang]}</span>
+          </div>
         </div>
 
         {/* Form */}
-        <form onSubmit={go} className="grid content-start gap-4 p-6 sm:p-10">
+        {/* phones/tablets: the form comes FIRST, so "plan my trip" lands right on the fields (not on the info panel, with the fields far below under the keyboard) */}
+        <form ref={formRef} onSubmit={go} className={`grid content-center gap-4 p-5 transition-shadow duration-700 order-first lg:order-none sm:p-9 short:sm:p-7 short:gap-3 ${flash ? "shadow-[inset_0_0_0_3px_#D7B576]" : ""}`}>
+          <div className="lg:hidden">
+            <span className="inline-flex items-center rounded-full bg-ink px-3.5 py-1 text-xs font-bold text-[#E9D3A6]">{t.cTag[lang]}</span>
+            <h2 className="mt-2.5 text-[1.6rem] font-extrabold leading-[1.15] sm:text-[2rem]">{t.cH[lang]}</h2>
+            <p className="mt-1 text-[14px] leading-relaxed text-ink-soft">{t.cL[lang]}</p>
+          </div>
+          <input type="hidden" name="trip" value={trip ? JSON.stringify(trip) : ""} /><input type="hidden" name="auto" value={auto} />
+          {/* honeypot for bots: hidden from people and screen readers */}
+          <input type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -start-[9999px] h-0 w-0 opacity-0" />
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold">{t.fName[lang]}<input name="name" required autoComplete="name" className={inp} /></label>
             <label className="text-sm font-semibold">{t.fEmail[lang]}<input name="email" type="email" required autoComplete="email" dir="ltr" className={inp} /></label>
@@ -649,14 +786,12 @@ export function Contact() {
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="text-sm font-semibold">{t.fPhone[lang]}<input name="phone" type="tel" required autoComplete="tel" dir="ltr" placeholder="+972 50 000 0000" className={inp} /></label>
             <div className="text-sm font-semibold">{t.fDestination[lang]}
-              <Dropdown name="destination" label={t.fDestination[lang]} value={dest} onChange={setDest}
-                options={t.destOpts.map((o) => ({ value: o.en, label: o[lang] }))}
-                className={`${inp} relative block pe-10 text-start aria-expanded:border-gold aria-expanded:bg-white aria-expanded:ring-4 aria-expanded:ring-gold/15`}>
-                {(sel, open) => <>{sel ? sel.label : <span className="font-normal text-ink-soft/70">{t.fDestPh[lang]}</span>}<ChevronDown size={16} className={`absolute end-4 top-1/2 -translate-y-1/2 text-ink-soft transition-transform duration-200 ${open ? "rotate-180" : ""}`} /></>}
-              </Dropdown>
+              <DestCombo value={dest} onChange={setDest} lang={lang} inputClass={inp} />
             </div>
           </div>
-          <label className="text-sm font-semibold">{t.fMsg[lang]}<textarea name="message" rows={5} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder={dest === "Other destination" ? t.fOtherPh[lang] : undefined} className={`${inp} resize-none`} /></label>
+          {trip && <TripCard trip={trip} lang={lang} onClear={() => setTrip(null)} />}
+          <label className="text-sm font-semibold">{trip ? CT.more[lang] : t.fMsg[lang]}<textarea name="message" rows={trip ? 2 : 4} value={msg} onChange={(e) => setMsg(e.target.value)}
+            placeholder={trip ? CT.morePh[lang] : dest === t.destOpts.find((o) => o.en === "Other destination")?.[lang] ? t.fOtherPh[lang] : undefined} className={`${inp} resize-none`} /></label>
           <button disabled={s === "busy"}
             className="group flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D7B576] to-[#C2935F] px-6 py-4 font-extrabold text-ink shadow-soft transition duration-300 hover:-translate-y-0.5 hover:shadow-card hover:brightness-105 active:translate-y-0 disabled:pointer-events-none disabled:opacity-60">
             {s === "busy" ? t.fSending[lang] : t.fSend[lang]}
@@ -668,6 +803,7 @@ export function Contact() {
           ) : (
             <p role="status" className="min-h-6 text-sm font-semibold text-red-700">{s === "err" ? t.err[lang] : ""}</p>
           )}
+
         </form>
       </div>
     </section>
@@ -692,7 +828,7 @@ export function Footer() {
             <h2 className="text-2xl font-extrabold sm:text-3xl">{t.footReady[lang]}</h2>
             <p className="mt-1.5 text-white/65">{t.footReadyL[lang]}</p>
           </div>
-          <a href="#contact" className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D7B576] to-[#C2935F] px-6 py-3.5 font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 hover:brightness-105 sm:w-auto">
+          <a href="#plan-search" className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#D7B576] to-[#C2935F] px-6 py-3.5 font-extrabold text-ink shadow-soft transition hover:-translate-y-0.5 hover:brightness-105 sm:w-auto">
             {t.plan[lang]}<Arrow size={18} />
           </a>
         </div>
@@ -700,7 +836,7 @@ export function Footer() {
         {/* Brand · links · social */}
         <div className="mt-12 grid gap-10 text-center md:grid-cols-[1.3fr_1fr_auto] md:items-start md:text-start">
           <div className="flex flex-col items-center md:items-start">
-            <a href="#" className="inline-flex flex-col items-center pt-4 md:items-start" dir="ltr" aria-label="Masia">
+            <a href="#" className="inline-flex flex-col items-center pt-4 md:items-start" dir="ltr" aria-label="Masia global journey">
               <Wordmark className="text-[44px] font-light" sizes="140px" />
               <span className="mt-2 font-brand text-[13px] font-light tracking-[.42em] text-[#D7B576]">global journey</span>
             </a>
@@ -729,7 +865,7 @@ export function Footer() {
         </div>
       </div>
       <div className="relative border-t border-white/10">
-        <p className={`${wrap} flex flex-col items-center gap-1 py-5 text-center text-[13px] text-white/45 sm:flex-row sm:justify-between`}>
+        <p className={`${wrap} flex flex-col items-center gap-1 py-5 text-center text-[13px] text-white/60 sm:flex-row sm:justify-between`}>
           <span>{t.footer[lang]}</span>
           <span className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
             {(["accessibility", "privacy", "terms"] as const).map((k) => (
@@ -738,7 +874,7 @@ export function Footer() {
           </span>
           <span dir="ltr">© {new Date().getFullYear()} Masia · Global Journey</span>
         </p>
-        <details className={`${wrap} pb-5 text-[11px] text-white/40`} dir="ltr">
+        <details className={`${wrap} pb-5 text-[11px] text-white/55`} dir="ltr">
           <summary className="cursor-pointer text-center hover:text-white/70 sm:text-start">Photo credits</summary>
           <ul className="mt-2 space-y-0.5">
             {credits.map((c, i) => <li key={c.file + i}><a href={c.page} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">{c.file.replace(/_/g, " ")}</a> · {c.artist} · {c.license} · Wikimedia Commons</li>)}

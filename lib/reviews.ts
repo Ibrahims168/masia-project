@@ -7,19 +7,31 @@ import { p, t } from "./i18n";
 export const REVIEWS_ARE_SAMPLES = true;
 
 // lang = the language the review was written in (shown as written, not translated).
-export const REVIEWS: { name: string; from: string; trip: string; rating: number; date: string; lang: "ar" | "en" | "he"; text: string; to: string[] }[] = [
-  { name: "Sample traveller", from: "Amman", trip: "Phuket & Krabi", to: ["th"], rating: 5, date: "2026-09", lang: "ar",
-    text: "مثال على تقييم: كل شيء كان منظماً من المطار حتى الفندق، والرد على واتساب كان سريعاً طوال الرحلة." },
-  { name: "Sample traveller", from: "Tel Aviv", trip: "Prague & Budapest", to: ["cz","hu"], rating: 5, date: "2026-08", lang: "he",
-    text: "דוגמה לביקורת: מלון במרחק הליכה מבית הכנסת, סעודות שבת מסודרות וסיור מעולה ברובע היהודי." },
-  { name: "Sample traveller", from: "Dubai", trip: "Paris & Rome", to: ["fr","it"], rating: 5, date: "2026-07", lang: "en",
-    text: "Example review: two cities, one smooth plan. Hotels were central and the Paris to Rome flight was all arranged for us." },
-  { name: "Sample traveller", from: "Cairo", trip: "Tokyo & Kyoto", to: ["jp"], rating: 5, date: "2026-05", lang: "ar",
-    text: "مثال على تقييم: خطة واضحة وفنادق ممتازة، وتذكرة القطار السريع كانت جاهزة عند وصولنا." },
-  { name: "Sample traveller", from: "Haifa", trip: "Santorini honeymoon", to: ["gr"], rating: 5, date: "2026-06", lang: "he",
-    text: "דוגמה לביקורת: ירח דבש מושלם, חדר עם נוף לקלדרה וארוחת שקיעה שהוזמנה מראש." },
-  { name: "Sample traveller", from: "London", trip: "Swiss Alps", to: ["ch"], rating: 5, date: "2026-02", lang: "en",
-    text: "Example review: the trains, the hotels and the ski passes were all sorted before we landed." },
+// title = a short headline from the review, in the same language. The FIRST review is shown large (featured).
+// The texts below are written as realistic EXAMPLES of what good reviews look like. They are not from real customers.
+export type Review = { name: string; from: string; trip: string; rating: number; date: string; lang: "ar" | "en" | "he"; title: string; text: string; to: string[] };
+export const REVIEWS: Review[] = [
+  { name: "Example: Noa & Daniel", from: "Tel Aviv", trip: "Thailand honeymoon, 14 nights", to: ["th"], rating: 5, date: "2026-09", lang: "he",
+    title: "ירח דבש בלי לדאוג לשום דבר",
+    text: "רצינו שבועיים בתאילנד בלי לבזבז ימים על תכנון. קיבלנו תוכנית אחת מסודרת: בנגקוק, קו סמוי ופוקט, עם העברות, טיסות פנים ומלונות שכל אחד יפה מהקודם. כשהטיסה לקו סמוי התעכבה, כתבנו בוואטסאפ ותוך עשר דקות הנהג כבר ידע. הרגשנו שמישהו שומר עלינו כל הטיול." },
+  { name: "Example: Rachel K.", from: "Jerusalem", trip: "Prague & Budapest, kosher", to: ["cz", "hu"], rating: 5, date: "2026-08", lang: "he",
+    title: "שבת מסודרת עד הפרט האחרון",
+    text: "מלון במרחק הליכה מבית הכנסת, ארוחות שבת כשרות שהוזמנו מראש וסיור מעולה ברובע היהודי. לא היינו צריכים לחפש כלום לבד." },
+  { name: "Example: Omar H.", from: "Amman", trip: "Phuket & Krabi, family", to: ["th"], rating: 5, date: "2026-07", lang: "ar",
+    title: "رحلة عائلية منظمة بالكامل",
+    text: "سافرنا مع ثلاثة أطفال وكان كل شيء جاهزاً: السائق في المطار، غرف عائلية متصلة، وجولة الجزر بقارب خاص. الرد على واتساب كان سريعاً دائماً." },
+  { name: "Example: Sarah M.", from: "London", trip: "Paris & Rome", to: ["fr", "it"], rating: 5, date: "2026-06", lang: "en",
+    title: "Two cities, one smooth plan",
+    text: "Central hotels, the Paris to Rome flight and skip-the-line tickets for the Vatican were all booked for us. The quote matched the final price exactly." },
+  { name: "Example: Yossi & Michal", from: "Haifa", trip: "Santorini & Mykonos", to: ["gr"], rating: 5, date: "2026-06", lang: "he",
+    title: "נוף לקלדרה וארוחת שקיעה",
+    text: "ביקשנו חדר עם נוף, וקיבלנו בדיוק את זה. המעבורת בין האיים, ההעברות וארוחת השקיעה הוזמנו מראש. פשוט נהנינו." },
+  { name: "Example: Layla A.", from: "Dubai", trip: "Tokyo & Kyoto", to: ["jp"], rating: 5, date: "2026-04", lang: "ar",
+    title: "اليابان بدون أي تعقيد",
+    text: "خطة واضحة يوماً بيوم، فنادق ممتازة قرب المحطات، وتذكرة القطار السريع كانت جاهزة عند وصولنا. أنصح بهم بشدة." },
+  { name: "Example: David L.", from: "New York", trip: "Swiss Alps, ski week", to: ["ch"], rating: 5, date: "2026-02", lang: "en",
+    title: "Everything sorted before we landed",
+    text: "Train passes, ski passes and a chalet hotel steps from the lift. One planner answered every question, before and during the trip." },
 ];
 
 export const rv = {

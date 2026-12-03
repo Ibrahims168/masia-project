@@ -25,6 +25,12 @@ export function Flag({ k, size = 20 }: { k: string; size?: number }) {
   return <img src={`/flags/${k}.svg`} alt="" width={size * 1.4} height={size} style={{ width: size * 1.4, height: size }} className="shrink-0 rounded-[3px] object-cover shadow-sm ring-1 ring-black/10" />;
 }
 
+// Row of small flags (destinations/packages). Decorative: the country name is always shown next to it.
+export function Flags({ codes, size = 14 }: { codes?: string[]; size?: number }) {
+  if (!codes?.length) return null;
+  return <span className="flex shrink-0 items-center gap-1">{codes.map((k) => <Flag key={k} k={k} size={size} />)}</span>;
+}
+
 // Remembered passport, kept in sync between the quiz and the visa section.
 export const PASSPORT_KEY = "tv-passport";
 export function savePassport(k: string) {

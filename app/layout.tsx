@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/lib/lang";
 import { A11yMenu } from "@/components/A11yMenu";
+import { KeyboardSafe } from "@/components/KeyboardSafe";
 import { SHOW_A11Y_MENU } from "@/lib/config";
 import { SITE_URL } from "@/lib/config";
 export const metadata: Metadata = {
@@ -10,8 +11,9 @@ export const metadata: Metadata = {
   description: "Masia Global Journey: סוכנות נסיעות המתמחה באסיה ובאירופה: תאילנד, יפן, המלדיביים, פריז, רומא, פראג ועוד, כולל טיולים כשרים וטיולי מורשת יהודית. טיסות, מלונות והסעות בתוכנית אחת ברורה.",
   metadataBase: new URL(SITE_URL),
   openGraph: {
-    title: "Masia | Global Journey",
-    description: "Certified travel agency for Asia & Europe: flights, hotels, transfers, tours and kosher trips in one clear plan.",
+    // Hebrew, like the site and og:locale: this is the preview people see when the link is shared on WhatsApp/Facebook
+    title: "Masia | הטיול הבא שלכם מתחיל כאן",
+    description: "סוכנות נסיעות מוסמכת לאסיה ואירופה: טיסות, מלונות, העברות, סיורים וטיולים כשרים, בתוכנית אחת ברורה ועם מתכנן אישי.",
     url: SITE_URL,
     siteName: "Masia",
     type: "website",
@@ -29,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} dir={lang === "en" ? "ltr" : "rtl"}>
       <body>
-        <LangProvider initial={lang} fromCookie={!!saved}>{children}{SHOW_A11Y_MENU && <A11yMenu />}</LangProvider>
+        <LangProvider initial={lang} fromCookie={!!saved}>{children}<A11yMenu showButton={SHOW_A11Y_MENU} /><KeyboardSafe /></LangProvider>
       </body>
     </html>
   );
