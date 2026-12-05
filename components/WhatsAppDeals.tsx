@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { Zap, Tag, Bell, Lock, ArrowUpRight, Users, CheckCheck } from "lucide-react";
 import { p } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
@@ -33,7 +34,7 @@ const tx = {
 // Sample messages in the phone mockup. Purely illustrative; edit to match the kind of deals you post.
 const CHAT = [
   { img: "eu/bucharest", title: p("Bucharest · 5 nights", "بوخارست · 5 ليالٍ", "בוקרשט · 5 לילות"), note: p("Flight + hotel, only 6 seats left 🔥", "طيران + فندق، بقي 6 مقاعد فقط 🔥", "טיסה + מלון, נשארו 6 מקומות 🔥"), time: "09:41" },
-  { img: "eu/santorini", title: p("Santorini · weekend", "سانتوريني · عطلة نهاية الأسبوع", "סנטוריני · סופ״ש"), note: p("Caldera view upgrade, today only ✨", "ترقية بإطلالة على الكالديرا، اليوم فقط ✨", "שדרוג לנוף קלדרה, היום בלבד ✨"), time: "12:05" },
+  { img: "deals/santorini", title: p("Santorini · weekend", "سانتوريني · عطلة نهاية الأسبوع", "סנטוריני · סופ״ש"), note: p("Caldera view upgrade, today only ✨", "ترقية بإطلالة على الكالديرا، اليوم فقط ✨", "שדרוג לנוף קלדרה, היום בלבד ✨"), time: "12:05" },
 ];
 
 const GREEN = "#25D366";
@@ -116,7 +117,7 @@ export function WhatsAppDeals() {
                   {CHAT.map((m, i) => (
                     <div key={m.img} className={`wa-msg max-w-[88%] ${i > 0 ? "hidden sm:block" : ""} rounded-2xl rounded-ss-sm bg-[#1F2C34] p-1.5 shadow`} style={{ ["--d" as string]: `${i * 900}ms` }}>
                       <div className="relative aspect-[16/10] short:aspect-[16/7] overflow-hidden rounded-xl">
-                        <Image src={`/img/${m.img}.jpg`} alt="" fill sizes="(max-width:640px) 85vw, 400px" quality={90} className="object-cover" />
+                        <Photo img={m.img} alt="" fill sizes="(max-width:640px) 85vw, 400px" quality={90} className="object-cover" />
                         <span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 text-[11px] font-bold text-white ring-1 ring-white/15"><Lock size={11} />{tx.locked[lang]}</span>
                       </div>
                       <div className="px-2 pb-0.5 pt-2.5">

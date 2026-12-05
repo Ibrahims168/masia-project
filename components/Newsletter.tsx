@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Mail, Percent, Sparkles, Gift, ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck } from "lucide-react";
 import { p } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
-import { FORM_ENDPOINT } from "@/lib/config";
+import { submitLead, looksLikeEmail, FORM_MSG, type SubmitError } from "@/lib/submit";
+import { Photo } from "@/components/Photo";
 
 const tx = {
   tag: p("Masia Club", "نادي ماسيا", "מועדון Masia"),
@@ -22,7 +23,6 @@ const tx = {
   ph: p("Your email address", "بريدك الإلكتروني", "כתובת האימייל שלכם"),
   btn: p("Join", "انضموا", "הצטרפו"),
   ok: p("You're in! Watch your inbox for our next deals.", "تم الاشتراك! تابعوا بريدكم لعروضنا القادمة.", "נרשמתם! שימו עין על המייל, המבצעים הבאים בדרך."),
-  err: p("Something went wrong. Please try again.", "حدث خطأ. حاولوا مرة أخرى.", "משהו השתבש. נסו שוב."),
   note: p("No spam. Unsubscribe any time.", "بلا رسائل مزعجة. يمكنكم إلغاء الاشتراك في أي وقت.", "בלי ספאם. אפשר להסיר את עצמכם בכל רגע."),
 };
 
@@ -30,26 +30,29 @@ const tx = {
 export function Newsletter() {
   const { lang } = useLang();
   const [s, setS] = useState<"idle" | "busy" | "ok" | "err">("idle");
+  const [err, setErr] = useState<SubmitError>("unknown");
+  const busy = useRef(false);
   const Arrow = lang === "en" ? ArrowRight : ArrowLeft;
 
   async function go(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = new FormData(e.currentTarget).get("email");
-    if (!FORM_ENDPOINT) return setS("err");
+    if (busy.current) return;
+    const email = String(new FormData(e.currentTarget).get("email") || "").trim();
+    if (!looksLikeEmail(email)) { setErr("email"); return setS("err"); }
+    busy.current = true;
     setS("busy");
-    try {
-      const r = await fetch(FORM_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ kind: "newsletter", email, lang, _subject: "Masia: mailing list signup" }),
-      });
-      setS(r.ok ? "ok" : "err");
-    } catch { setS("err"); }
+    const r = await submitLead({ kind: "newsletter", email, lang, src: "newsletter" });
+    busy.current = false;
+    if (!r.ok) setErr(r.error);
+    setS(r.ok ? "ok" : "err");
   }
 
   return (
     <section id="newsletter" className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 sm:pt-24 short:pt-14">
       <div data-reveal className="relative isolate overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#16295A] via-[#0B1A3D] to-[#051127] px-5 py-9 text-white shadow-card sm:rounded-[2.5rem] sm:px-10 sm:py-12 lg:px-14">
+        {/* photo backdrop (above the clouds), washed in navy so it reads as texture behind the copy and form */}
+        <Photo img="sections/newsletter" fill sizes="(max-width:1280px) 100vw, 1280px" className="-z-30 object-cover" />
+        <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-[#16295A]/85 via-[#0B1A3D]/80 to-[#051127]/90" />
         {/* soft gold glow + faint envelope */}
         <div aria-hidden className="pointer-events-none absolute -end-20 -top-24 -z-10 size-80 rounded-full bg-[#D7B576]/25 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-28 -start-16 -z-10 size-72 rounded-full bg-[#3B5BA9]/30 blur-3xl" />
@@ -97,7 +100,7 @@ export function Newsletter() {
                     {s === "busy" ? <Loader2 size={18} className="animate-spin" /> : <>{tx.btn[lang]}<Arrow size={17} /></>}
                   </button>
                 </div>
-                <p role="status" className="mt-2 min-h-[1.25rem] text-[13px] font-semibold text-[#B42318]">{s === "err" ? tx.err[lang] : ""}</p>
+                <p role="status" className="mt-2 min-h-[1.25rem] text-[13px] font-semibold text-[#B42318]">{s === "err" ? FORM_MSG[err][lang] : ""}</p>
                 <p className="flex items-center gap-1.5 text-[12.5px] text-ink-soft"><ShieldCheck size={14} className="shrink-0 text-gold-deep" />{tx.note[lang]}</p>
               </form>
             )}

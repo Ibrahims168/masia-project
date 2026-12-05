@@ -71,12 +71,12 @@ export function Calendar({ start, end, lang, onChange, onDone, single = false, l
       )}
 
       <div className={`${single ? "" : "mt-4 "}flex items-center justify-between`}>
-        <button type="button" onClick={() => setView(new Date(y, m - 1, 1))} disabled={!canPrev} aria-label="Previous month"
+        <button type="button" onClick={() => setView(new Date(y, m - 1, 1))} disabled={!canPrev} aria-label={t.prevMonth[lang]}
           className="grid h-9 w-9 place-items-center rounded-full text-ink transition hover:bg-sand-100 disabled:pointer-events-none disabled:opacity-25">
           <Prev size={18} />
         </button>
         <p key={`${y}-${m}`} className="pop-in text-[15px] font-extrabold">{t.monthL[m][lang]} <span className="font-semibold text-ink-soft">{y}</span></p>
-        <button type="button" onClick={() => setView(new Date(y, m + 1, 1))} aria-label="Next month"
+        <button type="button" onClick={() => setView(new Date(y, m + 1, 1))} aria-label={t.nextMonth[lang]}
           className="grid h-9 w-9 place-items-center rounded-full text-ink transition hover:bg-sand-100">
           <Next size={18} />
         </button>

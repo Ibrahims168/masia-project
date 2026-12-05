@@ -1,12 +1,14 @@
 "use client";
 import Image from "next/image";
+import { Photo, imgKey } from "@/components/Photo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Instagram, Heart, MessageCircle, Send, Bookmark, MapPin, BadgeCheck, ChevronLeft, ChevronRight, ArrowUpRight, X, Star, Hotel, CarFront, Plane, Briefcase } from "lucide-react";
-import { p } from "@/lib/i18n";
+import { Instagram, Heart, MessageCircle, Send, Bookmark, MapPin, BadgeCheck, ChevronLeft, ChevronRight, ArrowUpRight, X, Star, Hotel, CarFront, Plane } from "lucide-react";
+import { p, t } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 import { SOCIAL } from "@/lib/config";
 import { useDragToClose } from "@/lib/useDragToClose";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 
 // Photos live in public/img/insta/ (or give a full `src`). Add or swap posts here (portrait photos look best).
 // Each post is also a story bubble; `short` is the label under the bubble.
@@ -18,11 +20,11 @@ const POSTS: Post[] = [
     cap: p("Golden hour, arches and good food. Every corner is a story ✨", "الساعة الذهبية وأقواس وأكل رائع. كل زاوية حكاية ✨", "שעת זהב, קשתות ואוכל טוב. כל פינה היא סיפור ✨") },
   { img: "songthaew", short: p("Patong", "باتونغ", "פטונג"), place: p("Patong, Phuket", "باتونغ، بوكيت", "פטונג, פוקט"),
     cap: p("Hop on a red songthaew and let the sunset do the rest 🧡", "اركب السونغثاو الأحمر ودع الغروب يكمل الباقي 🧡", "עולים על סונגטאו אדום ונותנים לשקיעה לעשות את השאר 🧡") },
-  { img: "santorini", src: "/img/eu/santorini.jpg", short: p("Santorini", "سانتوريني", "סנטוריני"), place: p("Santorini, Greece", "سانتوريني، اليونان", "סנטוריני, יוון"),
+  { img: "santorini", short: p("Santorini", "سانتوريني", "סנטוריני"), place: p("Santorini, Greece", "سانتوريني، اليونان", "סנטוריני, יוון"),
     cap: p("White houses, blue domes and the best sunset in the Aegean 🌅", "بيوت بيضاء وقباب زرقاء وأجمل غروب في بحر إيجه 🌅", "בתים לבנים, כיפות כחולות והשקיעה הכי יפה בים האגאי 🌅") },
   { img: "venice", src: "/img/eu/venice.jpg", short: p("Venice", "البندقية", "ונציה"), place: p("Venice, Italy", "البندقية، إيطاليا", "ונציה, איטליה"),
     cap: p("Getting lost in the canals is the whole plan 🛶", "الضياع بين القنوات هو الخطة كلها 🛶", "ללכת לאיבוד בין התעלות, זאת כל התוכנית 🛶") },
-  { img: "bali", src: "/img/bali.jpg", short: p("Bali", "بالي", "באלי"), place: p("Bali, Indonesia", "بالي، إندونيسيا", "באלי, אינדונזיה"),
+  { img: "bali-temple", short: p("Bali", "بالي", "באלי"), place: p("Bali, Indonesia", "بالي، إندونيسيا", "באלי, אינדונזיה"),
     cap: p("Rice terraces, temples and slow mornings 🌿", "مدرجات الأرز والمعابد وصباحات هادئة 🌿", "טרסות אורז, מקדשים ובקרים איטיים 🌿") },
 ];
 const srcOf = (post: Post) => post.src ?? `/img/insta/${post.img}.jpg`;
@@ -32,27 +34,24 @@ const srcOf = (post: Post) => post.src ?? `/img/insta/${post.img}.jpg`;
 type Pair = ReturnType<typeof p>;
 type Slide = { src: string; cap: Pair; who?: Pair };
 const HIGHLIGHTS: { k: string; label: Pair; Icon: typeof Star; slides: Slide[] }[] = [
-  { k: "reviews", label: p("Reviews", "التقييمات", "ביקורות"), Icon: Star, slides: [
-    { src: "/img/travel/honeymoon.jpg", cap: p("“Everything was arranged down to the last detail 🙏”", "«كل شيء كان مرتباً حتى أدق التفاصيل 🙏»", "״הכול היה מסודר עד הפרט האחרון 🙏״"), who: p("Noa & Daniel · Thailand honeymoon", "نوعا ودانيال · شهر عسل في تايلاند", "נועה ודניאל · ירח דבש בתאילנד") },
-    { src: "/img/travel/friends.jpg", cap: p("“Best trip we have ever had together ❤️”", "«أفضل رحلة قمنا بها معاً ❤️»", "״הטיול הכי טוב שעשינו ביחד ❤️״"), who: p("A group of friends · Phuket", "مجموعة أصدقاء · بوكيت", "חבורת חברים · פוקט") },
-    { src: "/img/travel/couples.jpg", cap: p("“One planner, one clear plan. So easy.”", "«مخطط واحد وخطة واضحة. سهل جداً.»", "״מתכנן אחד, תוכנית אחת ברורה. פשוט קל.״"), who: p("Couple trip · Santorini", "رحلة زوجين · سانتوريني", "זוג · סנטוריני") },
-  ] },
   { k: "hotels", label: p("Hotels", "الفنادق", "מלונות"), Icon: Hotel, slides: [
-    { src: "/img/hero/maldives.jpg", cap: p("Overwater villa in the Maldives 🌊", "فيلا فوق الماء في المالديف 🌊", "וילה על המים במלדיביים 🌊") },
-    { src: "/img/hero/bali.jpg", cap: p("Jungle resort in Bali 🌿", "منتجع وسط الغابة في بالي 🌿", "ריזורט בג׳ונגל בבאלי 🌿") },
-    { src: "/img/eu/santorini.jpg", cap: p("Caldera view in Santorini 🌅", "إطلالة على الكالديرا في سانتوريني 🌅", "נוף לקלדרה בסנטוריני 🌅") },
+    { src: "/img/insta/ht-lobby.jpg", cap: p("Lobbies that feel like a palace ✨", "ردهات تشعركم وكأنكم في قصر ✨", "לובי שמרגיש כמו ארמון ✨") },
+    { src: "/img/insta/ht-corridor.jpg", cap: p("Every detail chosen with care 🤍", "كل تفصيل مختار بعناية 🤍", "כל פרט נבחר בקפידה 🤍") },
+    { src: "/img/insta/ht-atrium.jpg", cap: p("Green, bright and calm 🌿", "أخضر ومشرق وهادئ 🌿", "ירוק, מואר ורגוע 🌿") },
+    { src: "/img/insta/ht-dubai.jpg", cap: p("City towers with a beach at the door 🌴", "أبراج المدينة والشاطئ على بعد خطوات 🌴", "מגדלי העיר עם חוף ליד הדלת 🌴") },
+    { src: "/img/insta/ht-hill.jpg", cap: p("Hotels picked for the view and the location 📍", "فنادق مختارة للإطلالة والموقع 📍", "מלונות שנבחרו בגלל הנוף והמיקום 📍") },
   ] },
   { k: "transfers", label: p("Transfers", "التنقلات", "העברות"), Icon: CarFront, slides: [
-    { src: "/img/insta/songthaew.jpg", cap: p("Your driver waits at the exit, sign in hand 🚐", "سائقكم ينتظر عند المخرج مع لافتة 🚐", "הנהג מחכה ביציאה עם שלט 🚐") },
-    { src: "/img/insta/phiphi-boats.jpg", cap: p("Speedboat to the islands, all arranged 🚤", "قارب سريع إلى الجزر، كل شيء مرتب 🚤", "ספידבוט לאיים, הכול מסודר 🚤") },
+    { src: "/img/insta/tr-chauffeur.jpg", cap: p("Your driver is waiting, door open 🚘", "سائقكم بانتظاركم والباب مفتوح 🚘", "הנהג כבר מחכה, הדלת פתוחה 🚘") },
+    { src: "/img/insta/tr-van.jpg", cap: p("Room for the whole family and the suitcases 🧳", "مكان للعائلة كلها وللحقائب 🧳", "מקום לכל המשפחה ולמזוודות 🧳") },
+    { src: "/img/insta/tr-champagne.jpg", cap: p("Arrive in style 🥂", "وصول بأناقة 🥂", "מגיעים בסטייל 🥂") },
+    { src: "/img/insta/tr-tuktuk.jpg", cap: p("…or a tuk-tuk through Bangkok 🛺", "…أو توك توك في شوارع بانكوك 🛺", "…או טוק טוק ברחובות בנגקוק 🛺") },
   ] },
   { k: "flights", label: p("Flights", "الرحلات", "טיסות"), Icon: Plane, slides: [
-    { src: "/img/insta/flight.jpg", cap: p("On the way to the holiday ✈️", "في الطريق إلى العطلة ✈️", "בדרך לחופשה ✈️") },
-    { src: "/img/hero/phiphi.jpg", cap: p("…and landing in paradise 🌴", "…والهبوط في الجنة 🌴", "…ונחיתה בגן עדן 🌴") },
-  ] },
-  { k: "business", label: p("Business", "الأعمال", "עסקים"), Icon: Briefcase, slides: [
-    { src: "/img/travel/groups.jpg", cap: p("Company trips & group events 🤝", "رحلات شركات وفعاليات جماعية 🤝", "נופשי חברה ואירועים קבוצתיים 🤝") },
-    { src: "/img/hero/paris.jpg", cap: p("Meetings in Paris, hotel by the venue 💼", "اجتماعات في باريس، فندق قرب المكان 💼", "פגישות בפריז, מלון ליד המקום 💼") },
+    { src: "/img/insta/fl-wing.jpg", cap: p("On the way to the holiday ✈️", "في الطريق إلى العطلة ✈️", "בדרך לחופשה ✈️") },
+    { src: "/img/insta/fl-window.jpg", cap: p("A window seat, of course 🪟", "مقعد بجانب النافذة طبعاً 🪟", "מושב ליד החלון, ברור 🪟") },
+    { src: "/img/insta/fl-business.jpg", cap: p("Business class? We'll find the best deal 💺", "درجة رجال الأعمال؟ نجد لكم أفضل سعر 💺", "מחלקת עסקים? נמצא את הדיל הכי טוב 💺") },
+    { src: "/img/insta/fl-private.jpg", cap: p("And for the big occasions, a private jet 🛩️", "وللمناسبات الكبيرة، طائرة خاصة 🛩️", "ולאירועים הגדולים, מטוס פרטי 🛩️") },
   ] },
 ];
 // every slide in order, with its highlight (hi) and position inside it (si)
@@ -66,6 +65,10 @@ const tx = {
   follow: p("Follow us", "تابعونا", "עקבו אחרינו"),
   stories: p("Tap a story", "اضغطوا على قصة", "לחצו על סטורי"),
   view: p("View on Instagram", "شاهدوا على إنستغرام", "לצפייה באינסטגרם"),
+  story: p("story", "قصة", "סטורי"),
+  like: p("Like", "إعجاب", "לייק"),
+  comment: p("Comment on Instagram (opens in a new tab)", "التعليق على إنستغرام (يفتح في نافذة جديدة)", "תגובה באינסטגרם (נפתח בכרטיסייה חדשה)"),
+  share: p("Share from Instagram (opens in a new tab)", "المشاركة من إنستغرام (يفتح في نافذة جديدة)", "שיתוף מאינסטגרם (נפתח בכרטיסייה חדשה)"),
 };
 
 const IG_GRADIENT = "bg-[linear-gradient(45deg,#F58529,#DD2A7B_45%,#8134AF_75%,#515BD4)]";
@@ -118,15 +121,15 @@ export function InstaFeed() {
         </div>
 
         {/* Story highlights: our customers' photos by theme (ring turns grey once seen). Tap to open the story viewer. */}
-        <ul data-reveal className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 pt-1 sm:mx-0 sm:gap-4 sm:px-0 lg:max-w-[34rem]">
+        <ul data-reveal className="no-scrollbar mx-auto flex w-fit max-w-full gap-3 overflow-x-auto px-1 pb-1 pt-1 sm:gap-4 lg:mx-0 lg:max-w-[34rem]">
           {HIGHLIGHTS.map((h, i) => (
             <li key={h.k} className="shrink-0">
-              <button type="button" onClick={() => openStory(firstOf(i))} aria-label={`${h.label[lang]} · story`}
+              <button type="button" onClick={() => openStory(firstOf(i))} aria-label={`${h.label[lang]} · ${tx.story[lang]}`}
                 className="group flex w-[70px] flex-col items-center gap-1.5 sm:w-[76px]">
                 <span className={`relative rounded-full p-[2.5px] transition duration-300 group-hover:scale-105 group-active:scale-95 ${seen[i] ? "bg-sand-300" : IG_GRADIENT}`}>
                   <span className="block rounded-full bg-[#F8F6F1] p-[2.5px]">
                     <span className="relative block size-[60px] overflow-hidden rounded-full sm:size-[66px] short:size-[58px]">
-                      <Image src={h.slides[0].src} alt="" fill sizes="70px" className="object-cover transition duration-700 group-hover:scale-110" />
+                      <Photo img={imgKey(h.slides[0].src)} alt="" fill sizes="70px" className="object-cover transition duration-700 group-hover:scale-110" />
                     </span>
                   </span>
                   {/* theme icon badge */}
@@ -155,7 +158,7 @@ export function InstaFeed() {
               <article dir="ltr" className="relative overflow-hidden rounded-[1.6rem] bg-white text-ink shadow-card ring-1 ring-sand-300 transition group-hover/post:ring-transparent">
                 {/* photo with the post header laid over its top; double-tap to like, like the real app */}
                 <div className="relative aspect-square cursor-pointer select-none overflow-hidden bg-sand-100" onDoubleClick={() => like(i, true)}>
-                  <Image src={srcOf(post)} alt={post.place[lang]} fill sizes="(max-width:640px) 75vw, (max-width:768px) 55vw, (max-width:1024px) 33vw, 320px" className="object-cover transition duration-700 group-hover/post:scale-[1.05]" />
+                  <Photo img={imgKey(srcOf(post))} alt={post.place[lang]} fill sizes="(max-width:640px) 75vw, (max-width:768px) 55vw, (max-width:1024px) 33vw, 320px" className="object-cover transition duration-700 group-hover/post:scale-[1.05]" />
                   <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-black/55 to-transparent" />
                   <div className="absolute inset-x-0 top-0 flex items-center gap-2.5 p-3 text-white">
                     <span className={`shrink-0 rounded-full p-[2px] ${IG_GRADIENT}`}>
@@ -180,11 +183,12 @@ export function InstaFeed() {
                 {/* actions + caption */}
                 <div className="px-3.5 pb-3.5 pt-3">
                   <div className="flex items-center gap-3.5">
-                    <button type="button" onClick={() => like(i)} aria-pressed={on} aria-label="Like" className="transition active:scale-90">
+                    {/* each icon sits in a 36px tap area; the negative margin keeps the row looking exactly the same */}
+                    <button type="button" onClick={() => like(i)} aria-pressed={on} aria-label={tx.like[lang]} className="-m-[7px] grid size-9 place-items-center transition active:scale-90">
                       <Heart size={22} className={`transition ${on ? "fill-[#ED4956] text-[#ED4956] insta-pop" : "hover:text-ink-soft"}`} />
                     </button>
-                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Comment on Instagram" className="transition hover:text-ink-soft"><MessageCircle size={22} className="-scale-x-100" /></a>
-                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Share" className="transition hover:text-ink-soft"><Send size={21} /></a>
+                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={tx.comment[lang]} className="-m-[7px] grid size-9 place-items-center transition hover:text-ink-soft"><MessageCircle size={22} className="-scale-x-100" /></a>
+                    <a href={url} target="_blank" rel="noopener noreferrer" aria-label={tx.share[lang]} className="-m-[7px] grid size-9 place-items-center transition hover:text-ink-soft"><Send size={21} /></a>
                     <Bookmark size={21} aria-hidden className="ms-auto" />
                   </div>
                   <p dir={lang === "en" ? "ltr" : "rtl"} className="mt-2 line-clamp-2 text-[13px] leading-snug">
@@ -198,7 +202,7 @@ export function InstaFeed() {
         })}
       </ul>
       {/* desktop arrows */}
-      {[{ d: -1 as const, I: lang === "en" ? ChevronLeft : ChevronRight, side: "-start-5", l: "Previous" }, { d: 1 as const, I: lang === "en" ? ChevronRight : ChevronLeft, side: "-end-5", l: "Next" }].map(({ d, I, side, l }) => (
+      {[{ d: -1 as const, I: lang === "en" ? ChevronLeft : ChevronRight, side: "-start-5", l: t.prev[lang] }, { d: 1 as const, I: lang === "en" ? ChevronRight : ChevronLeft, side: "-end-5", l: t.next[lang] }].map(({ d, I, side, l }) => (
         <button key={l} type="button" onClick={() => scrollBy(d)} aria-label={l}
           className={`absolute top-1/2 z-10 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white text-ink shadow-card ring-1 ring-sand-300 transition hover:bg-gold md:grid ${side}`}>
           <I size={20} />
@@ -222,6 +226,8 @@ function StoryViewer({ start, handle, url, onSeen, onClose }: { start: number; h
   const [paused, setPaused] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   useDragToClose(panel, onClose, { media: "(max-width: 639px)" });
+  const dlg = useRef<HTMLDivElement>(null);
+  useFocusTrap(dlg);
   const slide = FLAT[i];
   const hl = HIGHLIGHTS[slide.hi];
 
@@ -307,12 +313,12 @@ function StoryViewer({ start, handle, url, onSeen, onClose }: { start: number; h
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-[#051127]/90 backdrop-blur-md" role="dialog" aria-modal="true" aria-label={hl.label[lang]}>
+    <div ref={dlg} style={{ outline: "none" }} className="fixed inset-0 z-[90] flex items-center justify-center bg-[#051127]/90 backdrop-blur-md" role="dialog" aria-modal="true" aria-label={hl.label[lang]}>
       <div className="fade-in absolute inset-0" onClick={onClose} />
-      <button type="button" onClick={onClose} aria-label="Close"
+      <button type="button" onClick={onClose} aria-label={t.close[lang]}
         className="absolute end-4 top-4 z-20 hidden size-11 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 transition hover:rotate-90 hover:bg-white hover:text-ink sm:grid"><X size={20} /></button>
       {/* desktop arrows beside the story */}
-      {[{ d: -1 as const, I: lang === "en" ? ChevronLeft : ChevronRight, side: "start-[max(1rem,calc(50%-15rem))]", l: "Previous" }, { d: 1 as const, I: lang === "en" ? ChevronRight : ChevronLeft, side: "end-[max(1rem,calc(50%-15rem))]", l: "Next" }].map(({ d, I, side, l }) => (
+      {[{ d: -1 as const, I: lang === "en" ? ChevronLeft : ChevronRight, side: "start-[max(1rem,calc(50%-15rem))]", l: t.prev[lang] }, { d: 1 as const, I: lang === "en" ? ChevronRight : ChevronLeft, side: "end-[max(1rem,calc(50%-15rem))]", l: t.next[lang] }].map(({ d, I, side, l }) => (
         <button key={l} type="button" onClick={() => go(d)} aria-label={l} disabled={d === -1 && i === 0}
           className={`absolute top-1/2 z-20 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-ink shadow-card transition hover:scale-105 disabled:opacity-0 sm:grid ${side}`}><I size={22} /></button>
       ))}
@@ -323,7 +329,7 @@ function StoryViewer({ start, handle, url, onSeen, onClose }: { start: number; h
         {/* photo (tap area) */}
         <div className="absolute inset-0 cursor-pointer select-none" onClick={tap}
           onPointerDown={() => { downAt.current = performance.now(); setPaused(true); }} onPointerUp={() => setPaused(false)} onPointerLeave={() => setPaused(false)}>
-          <Image key={i} src={slide.src} alt={hl.label[lang]} fill sizes="(max-width:640px) 100vw, 480px" className="fade-in object-cover" priority />
+          <Photo key={i} img={imgKey(slide.src)} alt={hl.label[lang]} fill sizes="(max-width:640px) 100vw, 480px" className="fade-in object-cover" priority />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/55 via-transparent to-black/75" />
         </div>
 
@@ -347,7 +353,7 @@ function StoryViewer({ start, handle, url, onSeen, onClose }: { start: number; h
             <span className="flex items-center gap-1 text-[13.5px] font-bold">{handle}<BadgeCheck size={13} className="text-[#3897F0]" /></span>
             <span dir={lang === "en" ? "ltr" : "rtl"} className="flex items-center gap-1 text-[11.5px] font-semibold text-[#F3E6C9]"><hl.Icon size={11} />{hl.label[lang]}</span>
           </span>
-          <button type="button" onClick={onClose} aria-label="Close" className="pointer-events-auto grid size-9 place-items-center rounded-full text-white sm:hidden"><X size={22} /></button>
+          <button type="button" onClick={onClose} aria-label={t.close[lang]} className="pointer-events-auto grid size-9 place-items-center rounded-full text-white sm:hidden"><X size={22} /></button>
         </div>
 
         {/* caption + CTA */}

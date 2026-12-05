@@ -3,6 +3,9 @@ import { forwardRef, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { useDragToClose } from "@/lib/useDragToClose";
+import { useFocusTrap } from "@/lib/useFocusTrap";
+import { useLang } from "@/lib/lang";
+import { t } from "@/lib/i18n";
 
 // True on phones/tablets (below the lg breakpoint), where pop-ups open as a bottom sheet instead of a floating panel.
 export function useIsPhone() {
@@ -26,8 +29,10 @@ export const Sheet = forwardRef<HTMLDivElement, { title?: string; onClose: () =>
     document.addEventListener("keydown", k);
     return () => { document.body.style.overflow = prev; document.removeEventListener("keydown", k); };
   }, [onClose]);
+  const { lang } = useLang();
   const panel = useRef<HTMLDivElement>(null);
   useDragToClose(panel, onClose); // pull down from the top to close
+  useFocusTrap(panel);
 
   return createPortal(
     <div ref={ref} className="fixed inset-0 z-[80] flex items-end">
@@ -39,7 +44,7 @@ export const Sheet = forwardRef<HTMLDivElement, { title?: string; onClose: () =>
         {title && (
           <div className="mt-3 flex items-center justify-between gap-3">
             <p className="text-lg font-extrabold text-ink">{title}</p>
-            <button type="button" onClick={onClose} aria-label="Close" className="grid size-9 place-items-center rounded-full bg-sand-100 text-ink transition hover:bg-sand-300"><X size={18} /></button>
+            <button type="button" onClick={onClose} aria-label={t.close[lang]} className="grid size-9 place-items-center rounded-full bg-sand-100 text-ink transition hover:bg-sand-300"><X size={18} /></button>
           </div>
         )}
         <div className="mt-3">{children}</div>

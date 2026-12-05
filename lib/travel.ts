@@ -46,6 +46,7 @@ export const tr = {
     yes: p("Direct", "مباشر", "ישירה"),
     seasonal: p("Direct in season", "مباشر موسمياً", "ישירה בעונה"),
     no: p("1 stop", "توقف واحد", "עצירה אחת"),
+    none: p("No flights", "لا رحلات", "אין טיסות"),
   },
   via: p("via", "عبر", "דרך"),
   costTitle: p("Rough costs", "تكاليف تقريبية", "עלויות משוערות"),

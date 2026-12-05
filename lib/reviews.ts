@@ -1,46 +1,58 @@
 import { p, t } from "./i18n";
 
 // ---- Reviews ---------------------------------------------------------------------
-// Replace these with REAL reviews from Masia's travellers (with their permission), then set
-// REVIEWS_ARE_SAMPLES = false. While it is true the section shows an "example reviews" label,
-// so placeholder text is never presented as genuine customer feedback.
-export const REVIEWS_ARE_SAMPLES = true;
+// Real reviews from Masia's travellers, published with their permission. Text is kept exactly as written.
+// To add one: copy a line below. lang = the language it was written in (shown as written, not translated);
+// title = a short headline taken from the review's own words; to = destination flags (public/flags/<code>.svg),
+// empty when the trip isn't tied to one country; from = city, may be ""; date = "YYYY-MM" of the trip, optional.
+// The FIRST review is shown large (featured).
+export const REVIEWS_ARE_SAMPLES = false;
 
-// lang = the language the review was written in (shown as written, not translated).
-// title = a short headline from the review, in the same language. The FIRST review is shown large (featured).
-// The texts below are written as realistic EXAMPLES of what good reviews look like. They are not from real customers.
-export type Review = { name: string; from: string; trip: string; rating: number; date: string; lang: "ar" | "en" | "he"; title: string; text: string; to: string[] };
+export type Review = { name: string; from: string; trip: string; rating: number; date?: string; lang: "ar" | "en" | "he"; title: string; text: string; to: string[] };
 export const REVIEWS: Review[] = [
-  { name: "Example: Noa & Daniel", from: "Tel Aviv", trip: "Thailand honeymoon, 14 nights", to: ["th"], rating: 5, date: "2026-09", lang: "he",
-    title: "ירח דבש בלי לדאוג לשום דבר",
-    text: "רצינו שבועיים בתאילנד בלי לבזבז ימים על תכנון. קיבלנו תוכנית אחת מסודרת: בנגקוק, קו סמוי ופוקט, עם העברות, טיסות פנים ומלונות שכל אחד יפה מהקודם. כשהטיסה לקו סמוי התעכבה, כתבנו בוואטסאפ ותוך עשר דקות הנהג כבר ידע. הרגשנו שמישהו שומר עלינו כל הטיול." },
-  { name: "Example: Rachel K.", from: "Jerusalem", trip: "Prague & Budapest, kosher", to: ["cz", "hu"], rating: 5, date: "2026-08", lang: "he",
-    title: "שבת מסודרת עד הפרט האחרון",
-    text: "מלון במרחק הליכה מבית הכנסת, ארוחות שבת כשרות שהוזמנו מראש וסיור מעולה ברובע היהודי. לא היינו צריכים לחפש כלום לבד." },
-  { name: "Example: Omar H.", from: "Amman", trip: "Phuket & Krabi, family", to: ["th"], rating: 5, date: "2026-07", lang: "ar",
-    title: "رحلة عائلية منظمة بالكامل",
-    text: "سافرنا مع ثلاثة أطفال وكان كل شيء جاهزاً: السائق في المطار، غرف عائلية متصلة، وجولة الجزر بقارب خاص. الرد على واتساب كان سريعاً دائماً." },
-  { name: "Example: Sarah M.", from: "London", trip: "Paris & Rome", to: ["fr", "it"], rating: 5, date: "2026-06", lang: "en",
-    title: "Two cities, one smooth plan",
-    text: "Central hotels, the Paris to Rome flight and skip-the-line tickets for the Vatican were all booked for us. The quote matched the final price exactly." },
-  { name: "Example: Yossi & Michal", from: "Haifa", trip: "Santorini & Mykonos", to: ["gr"], rating: 5, date: "2026-06", lang: "he",
-    title: "נוף לקלדרה וארוחת שקיעה",
-    text: "ביקשנו חדר עם נוף, וקיבלנו בדיוק את זה. המעבורת בין האיים, ההעברות וארוחת השקיעה הוזמנו מראש. פשוט נהנינו." },
-  { name: "Example: Layla A.", from: "Dubai", trip: "Tokyo & Kyoto", to: ["jp"], rating: 5, date: "2026-04", lang: "ar",
-    title: "اليابان بدون أي تعقيد",
-    text: "خطة واضحة يوماً بيوم، فنادق ممتازة قرب المحطات، وتذكرة القطار السريع كانت جاهزة عند وصولنا. أنصح بهم بشدة." },
-  { name: "Example: David L.", from: "New York", trip: "Swiss Alps, ski week", to: ["ch"], rating: 5, date: "2026-02", lang: "en",
-    title: "Everything sorted before we landed",
-    text: "Train passes, ski passes and a chalet hotel steps from the lift. One planner answered every question, before and during the trip." },
+  { name: "Noa S.", from: "Tel Aviv", trip: "Flight & Hotel Package", to: [], rating: 5, lang: "en",
+    title: "Loved how easy everything was",
+    text: "Loved how easy everything was. I didn't have to spend hours comparing flights and hotels myself." },
+  { name: "Michelle C.", from: "", trip: "Seoul, South Korea", to: ["kr"], rating: 5, lang: "en",
+    title: "Such an incredible experience!",
+    text: "Such an incredible experience! Our hotel in Seoul was in a great location, and the booking process was really easy." },
+  { name: "Lina N.", from: "", trip: "Bali Honeymoon, Indonesia", to: ["id"], rating: 5, lang: "en",
+    title: "Everything we hoped for",
+    text: "Our honeymoon was everything we hoped for. Beautiful resorts, amazing scenery and a very well-planned itinerary." },
+  { name: "Sharon L.", from: "", trip: "Italy & France Family Trip", to: ["it", "fr"], rating: 5, lang: "en",
+    title: "Really appreciated their patience",
+    text: "Traveling with children can be stressful, but they made planning much easier. Really appreciated their patience." },
+  { name: "Daniel M.", from: "Jerusalem", trip: "Thailand Vacation", to: ["th"], rating: 5, lang: "en",
+    title: "Everything was well organized",
+    text: "Everything was well organized, from the flights to the hotel. Communication was easy and they answered all my questions. Would definitely book with Maisa again." },
+  { name: "Michael R.", from: "Haifa", trip: "Georgia Vacation", to: ["ge"], rating: 5, lang: "en",
+    title: "Good prices and excellent service",
+    text: "Good prices and excellent service. I especially appreciated the quick responses on WhatsApp." },
+  { name: "Rachel B.", from: "Netanya", trip: "Jewish Heritage Trip", to: [], rating: 5, lang: "en",
+    title: "A meaningful and beautifully planned experience",
+    text: "A meaningful and beautifully planned experience. The itinerary was well balanced and everything felt organized." },
+  { name: "Omar A.", from: "Jerusalem", trip: "Family Vacation", to: [], rating: 5, lang: "en",
+    title: "Very friendly and professional",
+    text: "They helped us find a package that suited our family and budget. Very friendly and professional." },
+  { name: "David K.", from: "Rishon LeZion", trip: "United Kingdom Trip", to: ["gb"], rating: 5, lang: "en",
+    title: "No unexpected surprises",
+    text: "First time booking through Maisa. The whole experience was straightforward, and there were no unexpected surprises." },
+  { name: "Anna P.", from: "Ashdod", trip: "Customized Vacation", to: [], rating: 5, lang: "en",
+    title: "Flexibility and personal attention",
+    text: "I changed my travel dates twice and they were very patient with me. Really appreciated the flexibility and personal attention." },
+  { name: "Yossi G.", from: "Jerusalem", trip: "Organized Trip", to: [], rating: 5, lang: "en",
+    title: "Great experience overall",
+    text: "Great experience overall. What stood out was the personal service rather than feeling like just another booking." },
 ];
 
 export const rv = {
   tag: p("Reviews", "التقييمات", "ביקורות"),
   h: p("What our travellers say", "ماذا يقول مسافرونا", "מה המטיילים שלנו אומרים"),
   l: p("Real trips, real people. Travelled with us? We'd love to hear from you.", "رحلات حقيقية وأشخاص حقيقيون. سافرت معنا؟ يسعدنا أن نسمع رأيك.", "טיולים אמיתיים, אנשים אמיתיים. טיילתם איתנו? נשמח לשמוע מכם."),
-  sample: p("Example reviews: replace with real ones before launch", "تقييمات توضيحية: استبدلها بتقييمات حقيقية قبل الإطلاق", "ביקורות לדוגמה: יש להחליף בביקורות אמיתיות לפני ההשקה"),
   avg: p("average rating", "متوسط التقييم", "דירוג ממוצע"),
   count: p("reviews", "تقييمات", "ביקורות"),
+  more: p("Read more", "اقرأ المزيد", "קראו עוד"),
+  close: p("Close", "إغلاق", "סגירה"),
   write: p("Write a review", "اكتب تقييمك", "כתבו ביקורת"),
   fName: p("Your name", "اسمك", "השם שלכם"),
   fTrip: p("Where did you travel?", "إلى أين سافرت؟", "לאן טסתם?"),

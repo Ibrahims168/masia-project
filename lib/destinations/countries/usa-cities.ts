@@ -1,0 +1,222 @@
+import { p } from "@/lib/i18n";
+import type { Destination } from "../types";
+import { CHECKED } from "./shared";
+
+// More US destinations, each with its own card, guide and /destinations/<key> page.
+// They share the United States visa entry (ESTA), flag and country name with New York (usa.ts).
+
+const COMMON = {
+  country: "us", r: "north-america" as const, flags: ["us"], visa: "usa", checked: CHECKED, isNew: true,
+  cur: p("US dollar (USD)", "الدولار الأمريكي (USD)", "דולר אמריקאי (USD)"),
+};
+const EAST = { tz: "UTC−5", zone: "America/New_York" } as const;
+const WEST = { tz: "UTC−8", zone: "America/Los_Angeles" } as const;
+
+const TIP_US = p("Prices are shown before sales tax, and a tip of 18–22% is expected in restaurants.",
+  "الأسعار تُعرض قبل ضريبة المبيعات، ويُتوقع إكرامية 18–22% في المطاعم.",
+  "המחירים מוצגים לפני מס מכירה, ובמסעדות מצופה טיפ של 18–22%.");
+const INSURANCE = p("Medical care is very expensive: travel insurance with high medical cover is a must.", "العلاج الطبي مكلف جداً: تأمين سفر بتغطية طبية عالية ضروري.", "טיפול רפואי יקר מאוד: ביטוח נסיעות עם כיסוי רפואי גבוה הוא חובה.");
+const CAR = p("A rental car is the easiest way around: book ahead, and bring an international driving licence along with your Israeli one.", "السيارة المستأجرة أسهل وسيلة للتنقل: احجزها مسبقاً، واحمل رخصة قيادة دولية مع رخصتك الإسرائيلية.", "רכב שכור הוא הדרך הנוחה ביותר להתנייד: הזמינו מראש, וקחו רישיון נהיגה בינלאומי לצד הרישיון הישראלי.");
+const goodUS = (tip: ReturnType<typeof p>) => ({
+  plug: "A · B · 120V", adapter: true,
+  lang: p("English", "الإنجليزية", "אנגלית"),
+  tip,
+});
+const TIP_GOOD = p("18–22% in restaurants; $1–2 per drink at bars", "18–22% في المطاعم؛ 1–2$ لكل مشروب في الحانات", "18–22% במסעדות; 1–2$ לכל משקה בבר");
+const VIA_NOTE = p("No non-stop flights: connect in New York, Europe or another US hub.", "لا رحلات مباشرة: التوقف في نيويورك أو أوروبا أو مطار أمريكي آخر.", "אין טיסות ישירות: קונקשן בניו יורק, באירופה או בשדה אמריקאי אחר.");
+
+const MIAMI = p("Miami", "ميامي", "מיאמי");
+const ORLANDO = p("Orlando", "أورلاندو", "אורלנדו");
+const LA = p("Los Angeles", "لوس أنجلوس", "לוס אנג׳לס");
+const SF = p("San Francisco", "سان فرانسيسكو", "סן פרנסיסקו");
+const LV = p("Las Vegas", "لاس فيغاس", "לאס וגאס");
+
+export const USA_EXTRA: Destination[] = [
+  {
+    ...COMMON, ...EAST, k: "miami", img: "dest/miami", form: "Miami, USA",
+    n: p("Miami & South Florida", "ميامي وجنوب فلوريدا", "מיאמי ודרום פלורידה"),
+    c: p("Miami Beach · Fort Lauderdale · Florida Keys", "ميامي بيتش · فورت لودرديل · فلوريدا كيز", "מיאמי ביץ׳ · פורט לודרדייל · פלורידה קיז"),
+    b: p("Dec – Apr", "ديسمبر – أبريل", "דצמ׳ – אפר׳"),
+    d: p("Pastel Art Deco hotels on Ocean Drive, white-sand beaches, Latin food and a drive down the Overseas Highway to Key West.",
+      "فنادق آرت ديكو بألوان الباستيل في أوشن درايف، وشواطئ رملية بيضاء، ومطبخ لاتيني، ورحلة بالسيارة على الطريق السريع فوق البحر حتى كي ويست.",
+      "מלונות ארט דקו בצבעי פסטל באושן דרייב, חופי חול לבן, אוכל לטיני ונסיעה בכביש המהיר מעל הים עד קי וסט."),
+    intro: p("Miami is a beach holiday with a big city attached: South Beach and Ocean Drive, the street art of Wynwood and Cuban coffee in Little Havana. Winter is the season, warm and dry while the rest of the US is cold.",
+      "ميامي عطلة شاطئية مع مدينة كبيرة: ساوث بيتش وأوشن درايف، وفن الشارع في وينوود، والقهوة الكوبية في ليتل هافانا. الشتاء هو الموسم، دافئ وجاف بينما باقي الولايات المتحدة بارد.",
+      "מיאמי היא חופשת חוף עם עיר גדולה צמודה: סאות׳ ביץ׳ ואושן דרייב, אמנות הרחוב של וינווד וקפה קובני בליטל הוואנה. החורף הוא העונה: חם ויבש כשבשאר ארה״ב קר."),
+    cities: [MIAMI, p("Miami Beach", "ميامي بيتش", "מיאמי ביץ׳"), p("Fort Lauderdale", "فورت لودرديل", "פורט לודרדייל"), p("Key West", "كي ويست", "קי וסט")],
+    hotels: ["Faena Hotel Miami Beach", "The Setai, Miami Beach", "Fontainebleau Miami Beach", "1 Hotel South Beach", "The Miami Beach EDITION"],
+    sights: [
+      p("South Beach & the Art Deco Historic District", "ساوث بيتش وحي آرت ديكو التاريخي", "סאות׳ ביץ׳ ורובע הארט דקו ההיסטורי"),
+      p("Wynwood Walls street art", "جداريات وينوود", "ציורי הקיר של וינווד"),
+      p("Little Havana and Calle Ocho", "ليتل هافانا وشارع كالي أوتشو", "ליטל הוואנה ורחוב קאז׳ה אוצ׳ו"),
+      p("Everglades National Park airboat ride", "جولة بالقارب الهوائي في متنزه إيفرغليدز الوطني", "שיט בסירת אוויר בפארק הלאומי אוורגליידס"),
+      p("Drive the Overseas Highway to Key West", "القيادة على الطريق السريع فوق البحر حتى كي ويست", "נסיעה בכביש המהיר מעל הים עד קי וסט"),
+      p("Vizcaya Museum & Gardens", "متحف وحدائق فيزكايا", "מוזיאון וגני ויזקאיה"),
+    ],
+    airport: "Miami (MIA) · Fort Lauderdale (FLL)",
+    airports: [{ code: "MIA", city: MIAMI }, { code: "FLL", city: p("Fort Lauderdale", "فورت لودرديل", "פורט לודרדייל") }],
+    around: p("Miami Beach is walkable, with ride apps and the free trolley for short hops. For the Everglades, Fort Lauderdale and the Keys, rent a car.",
+      "ميامي بيتش مناسبة للمشي، مع تطبيقات التوصيل والترولي المجاني للمسافات القصيرة. لإيفرغليدز وفورت لودرديل وكيز، استأجر سيارة.",
+      "במיאמי ביץ׳ אפשר להסתובב ברגל, עם אפליקציות הסעה והטרולי החינמי לקטעים קצרים. לאוורגליידס, לפורט לודרדייל ולקיז כדאי לשכור רכב."),
+    tip: TIP_US,
+    tips: [
+      p("June to November is hurricane season: buy insurance that covers weather cancellations.", "يونيو إلى نوفمبر موسم الأعاصير: اشترِ تأميناً يغطي الإلغاء بسبب الطقس.", "יוני עד נובמבר היא עונת ההוריקנים: קנו ביטוח שמכסה ביטולים בגלל מזג אוויר."),
+      p("Many South Beach hotels add a daily resort fee: check the final price before booking.", "كثير من فنادق ساوث بيتش تضيف رسوم منتجع يومية: تحقق من السعر النهائي قبل الحجز.", "מלונות רבים בסאות׳ ביץ׳ מוסיפים דמי ריזורט יומיים: בדקו את המחיר הסופי לפני ההזמנה."),
+      INSURANCE,
+    ],
+    travel: { direct: "yes", hours: "13–14", airlines: ["El Al"], meal: "90–170", taxi: "50–110", transit: "8–9", hotel: "900–1,800",
+      note: p("Non-stop flights depend on the season: check the current schedule.", "الرحلات المباشرة حسب الموسم: تحقق من الجدول الحالي.", "הטיסות הישירות תלויות בעונה: בדקו את לוח הטיסות העדכני.") },
+    good: { ...goodUS(TIP_GOOD), lang: p("English and Spanish", "الإنجليزية والإسبانية", "אנגלית וספרדית") },
+    fit: { who: [3, 3, 2, 3, 2, 2], vibe: [3, 2, 1, 1, 3, 3], len: [3, 3, 1, 1], stay: [1, 2, 3, 2], minBudget: 2 },
+    seasons: "bbbbgllllggb",
+  },
+  {
+    ...COMMON, ...EAST, k: "orlando", img: "dest/orlando", form: "Orlando, USA",
+    n: p("Orlando & Central Florida", "أورلاندو ووسط فلوريدا", "אורלנדו ומרכז פלורידה"),
+    c: p("Theme parks · Kennedy Space Center · Gulf beaches", "المدن الترفيهية · مركز كينيدي للفضاء · شواطئ الخليج", "פארקי שעשועים · מרכז החלל קנדי · חופי המפרץ"),
+    b: p("Mar – May · Oct – Nov", "مارس – مايو · أكتوبر – نوفمبر", "מרץ – מאי · אוק׳ – נוב׳"),
+    d: p("The theme-park capital of the world, rocket launches at Cape Canaveral and calm Gulf beaches: the classic family trip to America.",
+      "عاصمة المدن الترفيهية في العالم، وإطلاق الصواريخ في كيب كانافيرال، وشواطئ الخليج الهادئة: رحلة العائلة الكلاسيكية إلى أمريكا.",
+      "בירת פארקי השעשועים של העולם, שיגורי טילים בקייפ קנברל וחופים רגועים במפרץ: הטיול המשפחתי הקלאסי לאמריקה."),
+    intro: p("Plan Orlando around the parks: allow at least four or five days, buy tickets online ahead and start early to beat the queues. Add a day at Kennedy Space Center, an hour's drive away, and end on the beaches of the Gulf coast.",
+      "خطط لأورلاندو حول المدن الترفيهية: خصص أربعة أو خمسة أيام على الأقل، واشترِ التذاكر عبر الإنترنت مسبقاً، وابدأ باكراً لتتجنب الطوابير. أضف يوماً في مركز كينيدي للفضاء على بعد ساعة بالسيارة، واختم على شواطئ ساحل الخليج.",
+      "תכננו את אורלנדו סביב הפארקים: הקדישו לפחות ארבעה-חמישה ימים, קנו כרטיסים באתר מראש והגיעו מוקדם כדי לקצר תורים. הוסיפו יום במרכז החלל קנדי, שעת נסיעה משם, וסיימו בחופי מפרץ מקסיקו."),
+    cities: [ORLANDO, p("Kissimmee", "كيسيمي", "קיסימי"), p("Cape Canaveral", "كيب كانافيرال", "קייפ קנברל"), p("Tampa", "تامبا", "טמפה")],
+    hotels: ["Four Seasons Resort Orlando at Walt Disney World Resort", "Waldorf Astoria Orlando", "Loews Portofino Bay Hotel at Universal Orlando", "JW Marriott Orlando Grande Lakes", "The Ritz-Carlton Orlando, Grande Lakes"],
+    sights: [
+      p("Walt Disney World Resort", "منتجع والت ديزني وورلد", "ריזורט וולט דיסני וורלד"),
+      p("Universal Orlando Resort", "منتجع يونيفرسال أورلاندو", "ריזורט יוניברסל אורלנדו"),
+      p("Kennedy Space Center Visitor Complex", "مجمع زوار مركز كينيدي للفضاء", "מרכז המבקרים של מרכז החלל קנדי"),
+      p("Lake Eola Park in downtown Orlando", "متنزه بحيرة إيولا في وسط أورلاندو", "פארק אגם איאולה במרכז אורלנדו"),
+      p("Manatees at Blue Spring State Park (winter)", "خراف البحر في متنزه بلو سبرينغ (شتاءً)", "פרות ים בפארק בלו ספרינג (בחורף)"),
+      p("Clearwater Beach on the Gulf coast", "شاطئ كليرووتر على ساحل الخليج", "חוף קלירווטר במפרץ מקסיקו"),
+    ],
+    airport: "Orlando (MCO)",
+    airports: [{ code: "MCO", city: ORLANDO }],
+    around: p("Distances are long and public transport is limited: rent a car, or stay at a park hotel with free shuttles to the gates.",
+      "المسافات طويلة والمواصلات العامة محدودة: استأجر سيارة، أو أقم في فندق تابع للمدن الترفيهية مع حافلات مجانية إلى البوابات.",
+      "המרחקים גדולים והתחבורה הציבורית מוגבלת: שכרו רכב, או לינה במלון של הפארקים עם הסעות חינם עד השער."),
+    tip: p("Midweek days outside school holidays have the shortest queues at the parks.", "أيام منتصف الأسبوع خارج العطل المدرسية فيها أقصر الطوابير في المدن الترفيهية.", "בימי אמצע השבוע מחוץ לחופשות בתי הספר התורים בפארקים הכי קצרים."),
+    tips: [
+      p("Buy park tickets and reserve popular rides in the official apps before you fly.", "اشترِ تذاكر المدن الترفيهية واحجز الألعاب الشهيرة في التطبيقات الرسمية قبل السفر.", "קנו כרטיסים לפארקים ושריינו מתקנים פופולריים באפליקציות הרשמיות לפני הטיסה."),
+      p("Summer afternoons bring short, heavy thunderstorms: plan indoor shows for 3–5 pm.", "بعد ظهر الصيف تهطل عواصف رعدية قصيرة وغزيرة: خطط للعروض الداخلية بين 3 و5 مساءً.", "בקיץ יש אחר הצהריים סופות רעמים קצרות וחזקות: תכננו מופעים מקורים לשעות 15:00–17:00."),
+      CAR,
+    ],
+    travel: { direct: "no", via: "New York · Europe", hours: "16–20", airlines: ["El Al", "United", "Delta"], meal: "70–140", taxi: "60–120", hotel: "500–1,100", note: VIA_NOTE },
+    good: goodUS(TIP_GOOD),
+    fit: { who: [1, 1, 3, 2, 1, 2], vibe: [1, 1, 0, 2, 1, 2], len: [1, 3, 3, 2], stay: [2, 3, 2, 2], minBudget: 2 },
+    seasons: "gbbbglllgbbg",
+  },
+  {
+    ...COMMON, ...WEST, k: "losangeles", img: "dest/losangeles", form: "Los Angeles, USA",
+    n: p("Los Angeles & California", "لوس أنجلوس وكاليفورنيا", "לוס אנג׳לס וקליפורניה"),
+    c: p("Hollywood · Santa Monica · Pacific Coast Highway", "هوليوود · سانتا مونيكا · طريق ساحل المحيط الهادئ", "הוליווד · סנטה מוניקה · כביש החוף הפסיפי"),
+    b: p("Apr – Jun · Sep – Oct", "أبريل – يونيو · سبتمبر – أكتوبر", "אפר׳ – יוני · ספט׳ – אוק׳"),
+    d: p("Hollywood and the film studios, beach towns from Malibu to Venice, and the start of the most famous road trip in America.",
+      "هوليوود واستوديوهات السينما، ومدن الشاطئ من ماليبو إلى فينيس، وبداية أشهر رحلة بالسيارة في أمريكا.",
+      "הוליווד ואולפני הקולנוע, עיירות חוף ממליבו ועד ונציה ביץ׳, ונקודת הפתיחה של הטיול בכביש המפורסם ביותר באמריקה."),
+    intro: p("Los Angeles is a collection of neighbourhoods joined by freeways: base yourself in Santa Monica or Beverly Hills and explore by car. From here, drive the Pacific Coast Highway north to Big Sur and San Francisco, or head to the desert parks and Las Vegas.",
+      "لوس أنجلوس مجموعة أحياء تربطها الطرق السريعة: أقم في سانتا مونيكا أو بيفرلي هيلز وتنقّل بالسيارة. ومن هنا قُد شمالاً على طريق ساحل المحيط الهادئ إلى بيغ سور وسان فرانسيسكو، أو اتجه إلى متنزهات الصحراء ولاس فيغاس.",
+      "לוס אנג׳לס היא אוסף שכונות שמחברים ביניהן כבישים מהירים: התבססו בסנטה מוניקה או בבוורלי הילס וטיילו ברכב. משם אפשר לנסוע צפונה בכביש החוף הפסיפי לביג סור ולסן פרנסיסקו, או לצאת לפארקים המדבריים וללאס וגאס."),
+    cities: [LA, p("Santa Monica", "سانتا مونيكا", "סנטה מוניקה"), p("Malibu", "ماليبو", "מליבו"), p("San Diego", "سان دييغو", "סן דייגו"), p("Palm Springs", "بالم سبرينغز", "פאלם ספרינגס")],
+    hotels: ["The Beverly Hills Hotel", "Hotel Bel-Air", "The Peninsula Beverly Hills", "Shutters on the Beach", "Fairmont Miramar Hotel & Bungalows"],
+    sights: [
+      p("Griffith Observatory and the view of the Hollywood Sign", "مرصد غريفيث وإطلالة لافتة هوليوود", "מצפה גריפית׳ והתצפית על שלט הוליווד"),
+      p("Santa Monica Pier and the beach path to Venice", "رصيف سانتا مونيكا وممشى الشاطئ إلى فينيس", "המזח של סנטה מוניקה ושביל החוף עד ונציה ביץ׳"),
+      p("Warner Bros. or Universal Studios tour", "جولة في استوديوهات وارنر براذرز أو يونيفرسال", "סיור באולפני וורנר ברדרס או יוניברסל"),
+      p("The Getty Center", "مركز غيتي", "מרכז גטי"),
+      p("Hollywood Walk of Fame & Rodeo Drive", "ممشى المشاهير في هوليوود وشارع روديو درايف", "שדרת הכוכבים בהוליווד ורודיאו דרייב"),
+      p("Pacific Coast Highway to Malibu", "طريق ساحل المحيط الهادئ إلى ماليبو", "כביש החוף הפסיפי עד מליבו"),
+    ],
+    airport: "Los Angeles (LAX)",
+    airports: [{ code: "LAX", city: LA }],
+    around: p("You need a car: distances are long and traffic is heavy, so plan each day around one area. Ride apps work well for evenings out.",
+      "تحتاج إلى سيارة: المسافات طويلة والازدحام شديد، فخطط لكل يوم حول منطقة واحدة. تطبيقات التوصيل مناسبة للخروج مساءً.",
+      "צריך רכב: המרחקים גדולים והפקקים כבדים, לכן תכננו כל יום סביב אזור אחד. לבילויי ערב אפליקציות ההסעה נוחות."),
+    tip: TIP_US,
+    tips: [
+      p("Avoid the freeways at rush hour (7–10 am and 3–7 pm): a 20-minute drive can take an hour.", "تجنب الطرق السريعة في ساعات الذروة (7–10 صباحاً و3–7 مساءً): رحلة 20 دقيقة قد تستغرق ساعة.", "הימנעו מהכבישים המהירים בשעות העומס (7:00–10:00 ו-15:00–19:00): נסיעה של 20 דקות יכולה להימשך שעה."),
+      p("The Pacific is cold even in summer, and June mornings are often grey: the beach is best from July to October.", "المحيط الهادئ بارد حتى في الصيف، وصباحات يونيو غائمة غالباً: أفضل وقت للشاطئ من يوليو إلى أكتوبر.", "האוקיינוס השקט קר גם בקיץ, ובבקרים של יוני לרוב מעונן: החוף במיטבו מיולי עד אוקטובר."),
+      CAR,
+    ],
+    travel: { direct: "yes", hours: "15–16", airlines: ["El Al"], meal: "90–180", taxi: "60–140", transit: "6–7", hotel: "800–1,600",
+      note: p("Non-stop flights depend on the season: check the current schedule.", "الرحلات المباشرة حسب الموسم: تحقق من الجدول الحالي.", "הטיסות הישירות תלויות בעונה: בדקו את לוח הטיסות העדכני.") },
+    good: { ...goodUS(TIP_GOOD), lang: p("English (Spanish widely spoken)", "الإنجليزية (والإسبانية منتشرة)", "אנגלית (ספרדית נפוצה מאוד)") },
+    fit: { who: [3, 2, 3, 3, 3, 3], vibe: [2, 3, 2, 2, 2, 3], len: [0, 2, 3, 3], stay: [1, 2, 3, 2], minBudget: 2 },
+    seasons: "gggbbggbbbgg",
+  },
+  {
+    ...COMMON, ...WEST, k: "sanfrancisco", img: "dest/sanfrancisco", form: "San Francisco, USA",
+    n: p("San Francisco & Northern California", "سان فرانسيسكو وشمال كاليفورنيا", "סן פרנסיסקו וצפון קליפורניה"),
+    c: p("Golden Gate · Napa Valley · Yosemite", "البوابة الذهبية · وادي نابا · يوسمايت", "שער הזהב · עמק נאפה · יוסמיטי"),
+    b: p("Sep – Oct", "سبتمبر – أكتوبر", "ספט׳ – אוק׳"),
+    d: p("Cable cars climbing steep hills to the Golden Gate Bridge, wine tasting in Napa Valley and the granite cliffs of Yosemite.",
+      "عربات الترام المعلقة تصعد التلال الشديدة نحو جسر البوابة الذهبية، وتذوق النبيذ في وادي نابا، والمنحدرات الغرانيتية في يوسمايت.",
+      "רכבות כבלים שמטפסות על גבעות תלולות אל גשר שער הזהב, טעימות יין בעמק נאפה וצוקי הגרניט של יוסמיטי."),
+    intro: p("San Francisco is compact and walkable, with cable cars, the waterfront and very different neighbourhoods from Chinatown to the Mission. Give it three days, then add Napa Valley or a night or two in Yosemite, about four hours' drive away.",
+      "سان فرانسيسكو مدينة صغيرة يسهل المشي فيها، مع عربات الترام المعلقة والواجهة البحرية وأحياء مختلفة جداً من الحي الصيني إلى ميشن. خصص لها ثلاثة أيام، ثم أضف وادي نابا أو ليلة أو ليلتين في يوسمايت على بعد نحو أربع ساعات بالسيارة.",
+      "סן פרנסיסקו קומפקטית ונוחה להליכה, עם רכבות כבלים, טיילת הנמל ושכונות שונות מאוד זו מזו, מצ׳יינה טאון ועד המישן. הקדישו לה שלושה ימים, ואז הוסיפו את עמק נאפה או לילה-שניים ביוסמיטי, כארבע שעות נסיעה משם."),
+    cities: [SF, p("Napa Valley", "وادي نابا", "עמק נאפה"), p("Yosemite", "يوسمايت", "יוסמיטי"), p("Monterey", "مونتيري", "מונטריי")],
+    hotels: ["The Ritz-Carlton, San Francisco", "Fairmont San Francisco", "Four Seasons Hotel San Francisco at Embarcadero", "The St. Regis San Francisco", "Palace Hotel, a Luxury Collection Hotel"],
+    sights: [
+      p("Walk or cycle across the Golden Gate Bridge", "المشي أو ركوب الدراجة على جسر البوابة الذهبية", "הליכה או רכיבה על אופניים לאורך גשר שער הזהב"),
+      p("Alcatraz Island (book weeks ahead)", "جزيرة ألكاتراز (احجز قبل أسابيع)", "האי אלקטרז (הזמינו שבועות מראש)"),
+      p("Cable cars, Lombard Street & Fisherman's Wharf", "عربات الترام المعلقة وشارع لومبارد ورصيف الصيادين", "רכבות הכבלים, רחוב לומברד ורציף הדייגים"),
+      p("Chinatown and the Ferry Building market", "الحي الصيني وسوق مبنى العبّارات", "צ׳יינה טאון והשוק בבניין המעבורות"),
+      p("Napa & Sonoma wine country", "منطقة النبيذ في نابا وسونوما", "אזור היין של נאפה וסונומה"),
+      p("Yosemite National Park", "متنزه يوسمايت الوطني", "הפארק הלאומי יוסמיטי"),
+    ],
+    airport: "San Francisco (SFO)",
+    airports: [{ code: "SFO", city: SF }],
+    around: p("In the city: cable cars, Muni buses and BART trains (tap a card or phone), or walk. For Napa and Yosemite, rent a car.",
+      "في المدينة: عربات الترام المعلقة وحافلات Muni وقطارات BART (الدفع بلمس البطاقة أو الهاتف)، أو المشي. لنابا ويوسمايت استأجر سيارة.",
+      "בעיר: רכבות כבלים, אוטובוסי Muni ורכבות BART (תשלום בהצמדת כרטיס או טלפון), או ברגל. לנאפה וליוסמיטי שכרו רכב."),
+    tip: p("Summer is cool and foggy in the city: bring a warm layer even in July.", "الصيف بارد وضبابي في المدينة: احمل طبقة دافئة حتى في يوليو.", "הקיץ בעיר קריר וערפילי: קחו שכבה חמה גם ביולי."),
+    tips: [
+      p("Never leave anything visible in a parked car: break-ins are common.", "لا تترك أي شيء ظاهراً في سيارة متوقفة: سرقة السيارات بالكسر شائعة.", "אל תשאירו שום דבר גלוי ברכב חונה: פריצות לרכבים נפוצות."),
+      p("Yosemite may require an entry reservation in peak season: check the National Park Service site before you go.", "قد يتطلب يوسمايت حجز دخول في موسم الذروة: تحقق من موقع هيئة المتنزهات الوطنية قبل الذهاب.", "ביוסמיטי ייתכן שתידרש הזמנת כניסה בעונת השיא: בדקו באתר שירות הפארקים הלאומיים לפני היציאה."),
+      INSURANCE,
+    ],
+    travel: { direct: "no", via: "New York · Europe", hours: "17–20", airlines: ["El Al", "United", "Lufthansa"], meal: "100–190", taxi: "60–130", transit: "10–12", hotel: "900–1,800", note: VIA_NOTE },
+    good: goodUS(TIP_GOOD),
+    fit: { who: [3, 2, 2, 3, 3, 3], vibe: [0, 3, 2, 3, 1, 2], len: [1, 3, 3, 2], stay: [1, 3, 2, 0], minBudget: 2 },
+    seasons: "lgggbggbbbgl",
+  },
+  {
+    ...COMMON, ...WEST, k: "lasvegas", img: "dest/lasvegas", form: "Las Vegas, USA",
+    n: p("Las Vegas & the Grand Canyon", "لاس فيغاس والغراند كانيون", "לאס וגאס והגרנד קניון"),
+    c: p("The Strip · Grand Canyon · Zion", "ذا ستريب · الغراند كانيون · زايون", "הסטריפ · הגרנד קניון · זאיון"),
+    b: p("Mar – May · Oct – Nov", "مارس – مايو · أكتوبر – نوفمبر", "מרץ – מאי · אוק׳ – נוב׳"),
+    d: p("Shows, pools and neon on the Strip, then out to the desert: the Grand Canyon, Zion and Antelope Canyon on a classic road trip.",
+      "عروض ومسابح وأضواء نيون في ذا ستريب، ثم الانطلاق إلى الصحراء: الغراند كانيون وزايون وأنتيلوب كانيون في رحلة برية كلاسيكية.",
+      "מופעים, בריכות ושלטי ניאון בסטריפ, ואז יציאה למדבר: הגרנד קניון, זאיון ואנטילופ קניון בטיול כבישים קלאסי."),
+    intro: p("Two or three nights on the Strip are enough for the shows, restaurants and pools. The real highlight is the desert around it: the Grand Canyon's South Rim is about four and a half hours' drive, and Zion about two and a half.",
+      "ليلتان أو ثلاث في ذا ستريب تكفي للعروض والمطاعم والمسابح. لكن الأبرز هو الصحراء المحيطة: الحافة الجنوبية للغراند كانيون على بعد نحو أربع ساعات ونصف بالسيارة، وزايون نحو ساعتين ونصف.",
+      "שניים-שלושה לילות בסטריפ מספיקים למופעים, למסעדות ולבריכות. אבל גולת הכותרת היא המדבר מסביב: השוליים הדרומיים של הגרנד קניון במרחק כארבע וחצי שעות נסיעה, וזאיון כשעתיים וחצי."),
+    cities: [LV, p("Grand Canyon", "الغراند كانيون", "הגרנד קניון"), p("Zion", "زايون", "זאיון"), p("Page", "بيج", "פייג׳")],
+    hotels: ["Bellagio", "The Venetian Resort", "Wynn Las Vegas", "ARIA Resort & Casino", "The Cosmopolitan of Las Vegas"],
+    sights: [
+      p("The Strip at night & the Bellagio fountains", "ذا ستريب ليلاً ونوافير بيلاجيو", "הסטריפ בלילה והמזרקות של בלאג׳יו"),
+      p("A Cirque du Soleil or headline show", "عرض سيرك دو سوليه أو عرض لنجم كبير", "מופע של סירק דו סוליי או של כוכב גדול"),
+      p("Grand Canyon South Rim, or a helicopter flight", "الحافة الجنوبية للغراند كانيون، أو رحلة بالمروحية", "השוליים הדרומיים של הגרנד קניון, או טיסת מסוק"),
+      p("Zion National Park", "متنزه زايون الوطني", "הפארק הלאומי זאיון"),
+      p("Antelope Canyon & Horseshoe Bend", "أنتيلوب كانيون وهورس شو بند", "אנטילופ קניון וההורסשו בנד"),
+      p("Red Rock Canyon, 30 minutes from the Strip", "ريد روك كانيون على بعد 30 دقيقة من ذا ستريب", "רד רוק קניון, חצי שעה מהסטריפ"),
+    ],
+    airport: "Las Vegas (LAS)",
+    airports: [{ code: "LAS", city: LV }],
+    around: p("On the Strip: walk, take the monorail or ride apps. For the canyons and national parks you need a rental car or an organised tour.",
+      "في ذا ستريب: المشي أو المونوريل أو تطبيقات التوصيل. للأودية والمتنزهات الوطنية تحتاج إلى سيارة مستأجرة أو جولة منظمة.",
+      "בסטריפ: ברגל, במונורייל או באפליקציות הסעה. לקניונים ולפארקים הלאומיים צריך רכב שכור או סיור מאורגן."),
+    tip: p("Hotels add a daily resort fee to the room rate: compare final prices.", "الفنادق تضيف رسوم منتجع يومية إلى سعر الغرفة: قارن الأسعار النهائية.", "המלונות מוסיפים דמי ריזורט יומיים למחיר החדר: השוו מחירים סופיים."),
+    tips: [
+      p("Summer often passes 40°C: hike early, carry plenty of water and avoid long desert walks at midday.", "الصيف يتجاوز غالباً 40 درجة: امشِ باكراً، واحمل الكثير من الماء، وتجنب المشي الطويل في الصحراء وقت الظهيرة.", "בקיץ החום עובר לרוב 40 מעלות: צאו לטייל מוקדם, קחו הרבה מים והימנעו מהליכות ארוכות במדבר בצהריים."),
+      p("An America the Beautiful annual pass covers entry to all the national parks on a road trip.", "تصريح America the Beautiful السنوي يغطي دخول كل المتنزهات الوطنية في رحلة برية.", "כרטיס שנתי America the Beautiful מכסה כניסה לכל הפארקים הלאומיים בטיול כבישים."),
+      CAR,
+    ],
+    travel: { direct: "no", via: "New York · Los Angeles · Europe", hours: "18–22", airlines: ["El Al", "United", "Delta"], meal: "80–170", taxi: "50–110", transit: "8–22", hotel: "400–1,000", note: VIA_NOTE },
+    good: goodUS(TIP_GOOD),
+    fit: { who: [3, 2, 1, 3, 2, 3], vibe: [0, 2, 0, 3, 3, 3], len: [3, 2, 1, 0], stay: [2, 3, 3, 1], minBudget: 1 },
+    seasons: "ggbbblllgbbg",
+  },
+];

@@ -1,6 +1,7 @@
 // Airports and popular cities/areas for the search box autocomplete (transfers pick-up / drop-off, departure city).
 // Names in all three site languages so visitors can type in Hebrew, Arabic or English, or just the airport code.
 import type { Lang } from "@/lib/i18n";
+import { COUNTRIES as DEST_COUNTRIES } from "@/lib/destinations/countries";
 
 type T3 = Record<Lang, string>;
 // any: "Bangkok (all airports)" — a city that has more than one airport.
@@ -143,6 +144,22 @@ export const PLACES: Place[] = [
   city("oia", "gr", p("Oia", "أويا", "אויה"), SANT),
   city("athens-c", "gr", p("Athens city center", "وسط أثينا", "מרכז אתונה"), p("Athens", "أثينا", "אתונה")),
 ];
+
+// Countries added through the destination registry (lib/destinations/countries): their airports and main cities
+// join the search automatically, so a new country needs no change here.
+for (const c of DEST_COUNTRIES) {
+  const ck = c.iso as CK;
+  if (!(ck in C)) (C as Record<string, T3>)[ck] = c.name;
+  const names = new Map(c.search.airports.map((a) => [a.code, a]));
+  for (const a of [...(c.dest.airports ?? []), ...c.search.airports]) {
+    if (PLACES.some((x) => x.code === a.code)) continue;
+    PLACES.push(air(a.code, ck, a.city, names.get(a.code)?.name ?? a.city));
+  }
+  for (const n of [...(c.dest.cities ?? []), ...c.search.cities]) {
+    if (PLACES.some((x) => x.city.en === n.en || x.name.en === n.en)) continue;
+    PLACES.push(city(`dc-${c.iso}-${n.en.toLowerCase().replace(/[^a-z]+/g, "-")}`, ck, n));
+  }
+}
 
 // Shown before the visitor types anything.
 // Destinations ("where do you want to go?"): countries + every city (from airports and areas), one entry per city.

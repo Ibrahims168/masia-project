@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Accessibility, X, Type, Contrast, Droplet, Link2, CaseSensitive, Focus, Pause, RotateCcw, Minus, Plus } from "lucide-react";
 import { useLang } from "@/lib/lang";
 import { legalUi } from "@/lib/legal";
+import { t } from "@/lib/i18n";
 
 // Accessibility menu (תפריט נגישות). Each option toggles a class on <html>; styles are in globals.css.
 // Choices are remembered in the browser.
@@ -85,7 +86,7 @@ export function A11yMenu({ showButton = true }: { showButton?: boolean }) {
           className="pop-in fixed bottom-20 start-4 z-50 w-[min(20rem,calc(100vw-2rem))] rounded-3xl border border-sand-300 bg-white p-4 text-ink shadow-card">
           <div className="flex items-center justify-between">
             <p className="flex items-center gap-2 text-base font-extrabold"><Accessibility size={19} className="text-[#1B5FD9]" />{L.title[lang]}</p>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close" className="grid h-8 w-8 place-items-center rounded-full hover:bg-sand-100"><X size={18} /></button>
+            <button type="button" onClick={() => setOpen(false)} aria-label={t.close[lang]} className="grid h-8 w-8 place-items-center rounded-full hover:bg-sand-100"><X size={18} /></button>
           </div>
 
           <div className="mt-3 flex items-center justify-between rounded-2xl bg-sand-50 p-2.5">

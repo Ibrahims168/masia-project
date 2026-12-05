@@ -1,10 +1,12 @@
 "use client";
 import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { useState, useRef, useEffect, Fragment } from "react";
-import { Flame, ChevronDown, ArrowRight, ArrowLeft, Palmtree, BedDouble, CarFront, Heart, MapPin, PlaneTakeoff, CalendarDays, Users, Wallet, MessageCircle, Tag, ShieldCheck, CalendarCheck2, Percent, Mail, Star, Plane, Menu, X, BadgeCheck, LockKeyhole, ReceiptText, Moon, Globe, Check, Sparkles, HelpCircle, Compass, ChevronLeft, ChevronRight, Instagram, Facebook, Landmark, MessageSquareQuote, Clock, Luggage, Flag, Hotel, Accessibility } from "lucide-react";
+import { Flame, ChevronDown, ArrowRight, ArrowLeft, Palmtree, BedDouble, CarFront, Heart, MapPin, PlaneTakeoff, CalendarDays, Users, Wallet, MessageCircle, Tag, ShieldCheck, CalendarCheck2, Mail, Star, Plane, Menu, X, BadgeCheck, LockKeyhole, ReceiptText, Moon, Globe, Check, Sparkles, HelpCircle, Compass, Instagram, Facebook, Landmark, MessageSquareQuote, Clock, Luggage, Flag, Hotel, Accessibility } from "lucide-react";
 import { t, LANGS, type Lang } from "@/lib/i18n";
 import { NAV } from "@/lib/reviews";
 import { useLang } from "@/lib/lang";
+import { useNear } from "@/lib/useNear";
 import { useHeroSlides, HeroBackdrop, HeroDots } from "@/components/HeroSlides";
 import { PackageModal } from "@/components/PackageModal";
 import { Carousel, EASE, GLIDE_MS } from "@/components/Carousel";
@@ -14,10 +16,11 @@ import { Dropdown, type Opt } from "@/components/Dropdown";
 import { Calendar, fmtRange } from "@/components/Calendar";
 import { PlaceInput } from "@/components/PlaceInput";
 import { POPULAR_FROM, POPULAR_PICKUP, POPULAR_DEST } from "@/lib/places";
-import { WHATSAPP, PACKAGES, SHOW_DEALS, PARTNERS, SHOW_PARTNERS, FORM_ENDPOINT, SOCIAL } from "@/lib/config";
+import { PACKAGES, SHOW_DEALS, PARTNERS, SHOW_PARTNERS, SOCIAL } from "@/lib/config";
 import { PKG_COUNTRY } from "@/lib/flags";
 import { Flags } from "@/components/visa-shared";
 import { PLAN_EVENT, goToContact } from "@/lib/plan";
+import { DEST_OPTS } from "@/lib/destinations";
 
 const gold = "bg-gradient-to-r from-[#D7B576] to-[#C2935F]";
 const navIcons = { flights: PlaneTakeoff, about: Users, packages: Palmtree, destinations: MapPin, services: Sparkles, info: CalendarDays, jewish: Landmark, reviews: MessageSquareQuote, faq: HelpCircle, contact: Mail, "whatsapp-deals": Flame, quiz: Compass, "book-yourself": BedDouble } as const;
@@ -77,6 +80,8 @@ function PartnerLogo({ pk, hidden = false }: { pk: (typeof PARTNERS)[number]; hi
 // title on the start side (on top on phones), logos gliding endlessly on white tiles.
 function Partners() {
   const { lang } = useLang();
+  const strip = useRef<HTMLDivElement>(null);
+  const near = useNear(strip);
   return (
     <section data-reveal aria-label={t.partnersH[lang]} className="mx-auto max-w-7xl px-4 pt-10 sm:px-6 sm:pt-14">
       <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-[#16295A] via-[#0B1A3D] to-[#051127] text-white shadow-card md:flex md:items-center md:rounded-[2rem]">
@@ -98,10 +103,11 @@ function Partners() {
         </div>
 
         {/* never pauses on hover: inline play-state beats the shared .marquee:hover rule */}
-        <div className="marquee relative min-w-0 flex-1 overflow-hidden pb-6 pt-5 md:py-7" dir="ltr">
+        <div ref={strip} className="marquee relative min-w-0 flex-1 overflow-hidden pb-6 pt-5 md:py-7" dir="ltr">
           <ul className="marquee-track mq-0 flex w-max" style={{ animationDuration: "45s", animationPlayState: "running" }}>
             {PARTNERS.map((pk) => <PartnerLogo key={pk.logo} pk={pk} />)}
-            {PARTNERS.map((pk) => <PartnerLogo key={pk.logo + "-dup"} pk={pk} hidden />)}
+            {/* loop copy, added once the strip nears the screen (keeps the page HTML smaller) */}
+            {near && PARTNERS.map((pk) => <PartnerLogo key={pk.logo + "-dup"} pk={pk} hidden />)}
           </ul>
         </div>
       </div>
@@ -116,7 +122,6 @@ function Nav() {
   const Arrow = lang === "en" ? ArrowRight : ArrowLeft;
   const [solid, setSolid] = useState(false);
   const [menu, setMenu] = useState(false);
-  const Chevron = lang === "en" ? ChevronRight : ChevronLeft;
   const [langDd, setLangDd] = useState(false);
   const langDdRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -182,7 +187,7 @@ function Nav() {
         <div className="flex items-center gap-2 justify-self-end sm:gap-3">
           {/* Language dropdown */}
           <div ref={langDdRef} className="relative" dir="ltr">
-            <button type="button" onClick={() => setLangDd(!langDd)} aria-haspopup="listbox" aria-expanded={langDd} aria-label={`${LANGS.find((l) => l.k === lang)?.l} · Language`}
+            <button type="button" onClick={() => setLangDd(!langDd)} aria-haspopup="listbox" aria-expanded={langDd} aria-label={`${LANGS.find((l) => l.k === lang)?.l} · ${t.language[lang]}`}
               className={`flex items-center gap-1.5 rounded-full border py-1.5 pe-2.5 ps-3 text-xs font-bold transition-colors ${dark ? "border-sand-300 bg-white text-ink hover:border-gold" : "border-white/40 bg-black/25 text-white hover:bg-black/25"}`}>
               <Globe size={15} />{LANGS.find((l) => l.k === lang)?.l}
               <ChevronDown size={14} className={`transition-transform duration-200 ${langDd ? "rotate-180" : ""}`} />
@@ -207,7 +212,7 @@ function Nav() {
           <a href="#plan-search" dir={lang === "en" ? "ltr" : "rtl"} className={`${gold} hidden items-center gap-2 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold text-ink shadow-soft transition hover:-translate-y-0.5 hover:brightness-105 active:translate-y-0 sm:flex`}>
             {t.plan[lang]}<Arrow size={16} />
           </a>
-          <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label="Menu"
+          <button type="button" onClick={() => setMenu(!menu)} aria-expanded={menu} aria-label={t.menu[lang]}
             className={`grid h-10 w-10 place-items-center rounded-full transition focus-visible:outline-none xl:hidden ${dark ? "text-ink hover:bg-sand-100" : "bg-black/25 text-white hover:bg-black/25"}`}>
             {menu ? <X key="x" size={20} className="pop-in" /> : <Menu key="m" size={20} className="pop-in" />}
           </button>
@@ -408,9 +413,9 @@ function SearchCard() {
   const adultsRow: [string, string, number, number, number, (n: number) => void] = [t.fAdults[lang], t.fAdultsD[lang], f.n, 1, 16, (n) => set({ n })];
   const kidsRow: [string, string, number, number, number, (n: number) => void] = [t.fKids[lang], t.fKidsD[lang], f.kids, 0, 8, (kids) => set({ kids })];
 
-  const calendar = (labels: [string, string] | undefined, single = false) => (close: () => void) => (
-    <Calendar start={f.start} end={f.end} lang={lang} single={single} labels={labels} onChange={(start, end) => set({ start, end })} onDone={close} />
-  );
+  const calendar = (labels: [string, string] | undefined, single = false) => function CalendarPanel(close: () => void) {
+    return <Calendar start={f.start} end={f.end} lang={lang} single={single} labels={labels} onChange={(start, end) => set({ start, end })} onDone={close} />;
+  };
 
   const destField = (label = t.fDestination[lang], ph = t.fDestPh[lang]) => (
     <PlaceField icon={MapPin} label={label} value={f.dest} onChange={(v) => set({ dest: v })} placeholder={ph} popular={POPULAR_DEST} mode="dest" lang={lang} wrap="col-span-2 lg:col-span-1 lg:flex-[1.35]" />
@@ -470,8 +475,8 @@ function SearchCard() {
     const msg = [`Masia · ${type}`, ...Object.entries(trip).filter(([k]) => !["src", "type"].includes(k)).map(([, v]) => v)].join("\n");
     // The contact form has its own destination list: pre-select it when the typed place matches one ("פוקט, תאילנד" → Phuket).
     const head = f.dest.split(/[,–]/)[0].trim();
-    const formDest = tab === "transfers" || !head ? "" : t.destOpts.find((o) => [o.en, o.he, o.ar].some((x) => x.startsWith(head)))?.en ?? "";
-    window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { msg, dest: formDest, trip } }));
+    const formDest = tab === "transfers" || !head ? "" : DEST_OPTS.find((o) => [o.en, o.he, o.ar].some((x) => x.startsWith(head)))?.en ?? "";
+    window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { from: "search", msg, dest: formDest, trip } }));
     goToContact();
   }
 
@@ -482,10 +487,11 @@ function SearchCard() {
       <div className={`rounded-[28px] border border-white/70 bg-white/[.97] p-3.5 shadow-[0_30px_80px_-30px_rgba(11,23,51,.45)] backdrop-blur-xl transition-shadow duration-700 sm:p-5 ${glow ? "ring-4 ring-[#D7B576]/70 shadow-[0_0_0_10px_rgba(215,181,118,.18),0_30px_80px_-30px_rgba(11,23,51,.45)]" : "ring-1 ring-ink/[.04]"}`}>
         {/* Tabs: segmented control + an option that depends on the tab */}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div role="tablist" className="no-scrollbar flex w-full gap-1 overflow-x-auto rounded-2xl bg-sand-100 p-1 sm:w-auto">
+          {/* Phones: all four tabs always visible (icon above label) instead of a scroller that hid the last tab */}
+          <div role="tablist" className="grid w-full grid-cols-4 gap-1 rounded-2xl bg-sand-100 p-1 sm:flex sm:w-auto">
             {tabs.map(({ k, Icon }) => (
               <button type="button" role="tab" aria-selected={tab === k} key={k} onClick={() => switchTab(k)}
-                className={`flex flex-1 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-[14px] font-bold transition-all sm:flex-none sm:px-4 ${tab === k ? "bg-white text-ink shadow-[0_2px_10px_-2px_rgba(11,23,51,.18)]" : "text-ink-soft hover:text-ink"}`}>
+                className={`flex min-h-[44px] min-w-0 flex-col items-center justify-center gap-1 whitespace-nowrap rounded-xl px-1 py-1.5 text-[12.5px] font-bold transition-all sm:min-h-0 sm:flex-none sm:flex-row sm:gap-2 sm:px-4 sm:py-2 sm:text-[14px] ${tab === k ? "bg-white text-ink shadow-[0_2px_10px_-2px_rgba(11,23,51,.18)]" : "text-ink-soft hover:text-ink"}`}>
                 <Icon size={17} className={tab === k ? "text-gold-deep" : ""} />{t.tabs[k][lang]}
               </button>
             ))}
@@ -573,7 +579,7 @@ function PackagesRow() {
           const d = t.pk[pk.id as keyof typeof t.pk];
           return (
             <>
-              <Image src={`/img/${pk.img}.jpg`} alt="" fill draggable={false} sizes="(max-width:640px) 80vw, (max-width:1024px) 42vw, 400px"
+              <Photo img={pk.img} alt="" fill draggable={false} sizes="(max-width:640px) 80vw, (max-width:1024px) 42vw, 400px"
                 className="pointer-events-none object-cover"
                 style={{ transform: `scale(${on ? 1.02 : 1.15})`, transition: `transform 1400ms ${EASE}` }} />
               <div className="absolute inset-0 bg-gradient-to-t from-[#051127]/90 via-[#051127]/20 to-transparent" />
@@ -611,43 +617,6 @@ function PackagesRow() {
           );
         }} />
       {sel &&<PackageModal pk={sel} onClose={() => setSel(null)} />}
-    </div>
-  );
-}
-
-// Exclusive offers sign-up: a slim banner under the packages carousel.
-function Exclusive() {
-  const { lang } = useLang();
-  const [s, setS] = useState<"idle" | "busy" | "ok" | "err">("idle");
-  const Arrow = lang === "en" ? ArrowRight : ArrowLeft;
-  async function go(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const email = new FormData(e.currentTarget).get("email");
-    if (!FORM_ENDPOINT) return setS("err");
-    setS("busy");
-    try {
-      const r = await fetch(FORM_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ kind: "newsletter", email, lang, _subject: "Masia: exclusive offers signup" }) });
-      setS(r.ok ? "ok" : "err");
-    } catch { setS("err"); }
-  }
-  const icons = [Percent, Mail, Star];
-  return (
-    <div data-reveal className="relative grid gap-5 overflow-hidden rounded-[1.75rem] bg-gradient-to-br from-[#16295A] via-[#0B1A3D] to-[#051127] p-5 text-start text-white shadow-soft sm:p-7 lg:grid-cols-[1fr_1fr_minmax(0,360px)] lg:items-center lg:gap-8">
-      <Mark className="pointer-events-none absolute -bottom-6 -end-6 h-40 w-40 text-white/10" />
-      <div className="relative">
-        <h3 className="text-2xl font-extrabold">{t.exH[lang]}</h3>
-        <p className="mt-1 text-sm text-white/80">{t.exD[lang]}</p>
-      </div>
-      <ul className="relative flex flex-wrap gap-x-5 gap-y-2 text-[13px] lg:flex-col">
-        {t.exList.map((x, i) => { const I = icons[i]; return <li key={i} className="flex items-center gap-2"><I size={14} className="text-[#D7B576]" />{x[lang]}</li>; })}
-      </ul>
-      <form onSubmit={go} className="relative">
-        <div className="flex items-center gap-2 rounded-full bg-white/10 p-1 ring-1 ring-white/25 transition focus-within:ring-[#D7B576]">
-          <input name="email" type="email" required dir="ltr" placeholder={t.email[lang]} className="min-w-0 flex-1 bg-transparent px-4 py-2 text-sm outline-none placeholder:text-white/55" />
-          <button disabled={s === "busy"} aria-label="Subscribe" className={`${gold} grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink transition hover:scale-105 disabled:opacity-60`}><Arrow size={16} /></button>
-        </div>
-        <p role="status" className="mt-1 h-4 text-xs text-[#D7B576]">{s === "ok" ? t.sent[lang] : s === "err" ? t.err[lang] : ""}</p>
-      </form>
     </div>
   );
 }

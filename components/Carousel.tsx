@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLang } from "@/lib/lang";
+import { t } from "@/lib/i18n";
 
 // Infinite card carousel (Destinations, Packages). The list is rendered three times side by side; after each
 // glide the position is quietly moved back into the middle copy, so you can keep going in either direction forever.
@@ -92,7 +93,11 @@ export function Carousel<T>({ items, keyOf, nameOf, label, resetKey = "", paused
   const step = (d: number) => goTo(pos + d);
 
   // List or language change: start again at the first card.
-  useEffect(() => { clearTimeout(settleT.current); setJump(true); setPos(startPos); requestAnimationFrame(() => requestAnimationFrame(() => setJump(false))); }, [resetKey, rtl]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Reset during render (not in an effect), so the new list is never painted at the old position and seen gliding over.
+  const resetSig = `${resetKey}|${rtl}`;
+  const [lastSig, setLastSig] = useState(resetSig);
+  if (lastSig !== resetSig) { setLastSig(resetSig); setJump(true); setPos(startPos); }
+  useEffect(() => { clearTimeout(settleT.current); requestAnimationFrame(() => requestAnimationFrame(() => setJump(false))); }, [resetSig]);
   useEffect(() => () => clearTimeout(settleT.current), []);
 
   // Autoplay: only while on screen, not hovered, no pop-up open, and motion allowed.
@@ -185,11 +190,19 @@ export function Carousel<T>({ items, keyOf, nameOf, label, resetKey = "", paused
       {/* Controls: arrows, progress dots, counter.
           Laid out left → right like the cards, so each arrow sits on the side it moves toward.
           In Hebrew/Arabic the counter goes first, i.e. on the left (the end of a right-to-left line). */}
-      <div dir="ltr" className={`mx-auto mt-5 flex max-w-7xl items-center short:mt-2 justify-center gap-4 px-4 sm:gap-6 sm:px-6 ${rtl ? "[&>.dest-count]:order-first" : ""}`}>
-        <button type="button" onClick={() => step(-1)} aria-label={rtl ? "Next" : "Previous"}
+      <div dir="ltr" className={`mx-auto mt-5 flex max-w-7xl items-center short:mt-2 justify-center gap-3 px-4 sm:gap-6 sm:px-6 ${rtl ? "[&>.dest-count]:order-first" : ""}`}>
+        <button type="button" onClick={() => step(-1)} aria-label={rtl ? t.next[lang] : t.prev[lang]}
           className="grid h-12 w-12 shrink-0 place-items-center rounded-full border short:h-10 short:w-10 border-sand-300 bg-white text-ink shadow-soft transition duration-300 hover:-translate-x-0.5 hover:border-gold hover:bg-gold">
           <ChevronLeft size={22} />
         </button>
+        {N > 10 ? (
+          // Many cards (e.g. "All destinations"): one slim progress track instead of a dot per card.
+          <div className="relative h-1.5 w-[clamp(5rem,30vw,16rem)] overflow-hidden rounded-full bg-sand-300" role="progressbar" aria-label={label}
+            aria-valuemin={1} aria-valuemax={N} aria-valuenow={active + 1}>
+            <span className="absolute inset-y-0 rounded-full bg-gold transition-all duration-500"
+              style={{ width: `${100 / N}%`, [rtl ? "right" : "left"]: `${(active * 100) / N}%` }} />
+          </div>
+        ) : (
         <div className="flex items-center gap-1.5" dir="ltr">
           {seq.map((it, s) => {
             const i = rtl ? N - 1 - s : s;
@@ -204,11 +217,12 @@ export function Carousel<T>({ items, keyOf, nameOf, label, resetKey = "", paused
             );
           })}
         </div>
-        <button type="button" onClick={() => step(1)} aria-label={rtl ? "Previous" : "Next"}
+        )}
+        <button type="button" onClick={() => step(1)} aria-label={rtl ? t.prev[lang] : t.next[lang]}
           className="grid h-12 w-12 shrink-0 place-items-center rounded-full border short:h-10 short:w-10 border-sand-300 bg-white text-ink shadow-soft transition duration-300 hover:translate-x-0.5 hover:border-gold hover:bg-gold">
           <ChevronRight size={22} />
         </button>
-        <span className="dest-count hidden min-w-[4.5rem] text-center text-sm font-bold tabular-nums text-ink-soft sm:block">
+        <span className={`dest-count min-w-[3.5rem] sm:min-w-[4.5rem] text-center text-sm font-bold tabular-nums text-ink-soft ${N > 10 ? "" : "hidden sm:block"}`}>
           <span className="text-ink">{String(active + 1).padStart(2, "0")}</span> / {String(N).padStart(2, "0")}
         </span>
       </div>
