@@ -250,8 +250,8 @@ main > [data-off] :is(.marquee-track, .seal-spin, .float-heart, .bob, .bob-slow,
 /* Performance: these below-the-fold sections skip style, layout and paint until they come near the screen (the
    homepage has ~4,500 elements; rendering all of them up front blocked phones for seconds). The content stays in the
    HTML, so search engines and screen readers still get everything. `auto` makes the browser remember each section's
-   real height once shown; before an in-page jump, lib/plan.ts → measureReady() adds .cv-measure for one frame so the
-   jump lands exactly.
+   real height once shown; the first in-page jump (lib/plan.ts → measureReady()) adds .cv-measure, which turns this
+   off for the rest of the visit so every jump lands exactly.
    Only sections whose content stays inside their own box are listed: content-visibility also clips painting at the
    section edge, which would cut the soft glows / shadow gutters that spill out of jewish, whatsapp-deals,
    book-yourself, newsletter, about, visa and instagram. Pop-ups inside a listed section must render on <body>

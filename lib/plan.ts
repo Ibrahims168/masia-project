@@ -5,16 +5,17 @@
 export const PLAN_EVENT = "tv-plan";
 /**
  * Below-the-fold sections skip rendering until needed (content-visibility in app/globals.css), so until they have
- * been shown their height is only an estimate. Call this before measuring a position to jump to: it renders every
- * section once (the browser then remembers the real sizes), so the scroll lands exactly. Runs at most once.
+ * been shown their height is only an estimate. Call this before measuring a position to jump to: it turns the
+ * skipping off for the rest of the visit, so every section has its real height and the scroll lands exactly.
+ * (Turning it off only for a forced layout is not enough: the browser records a section's real size for
+ * `contain-intrinsic-size: auto` only when it actually paints a frame, so the estimates stayed and a jump to the
+ * contact form landed ~650px too low.) The faster first load, which is what the skipping is for, is already done.
  */
 export function measureReady() {
   const html = document.documentElement;
-  if (html.dataset.cvMeasured) return;
+  if (html.classList.contains("cv-measure")) return;
   html.classList.add("cv-measure");
-  void document.body.offsetHeight; // force the layout with real sizes
-  html.classList.remove("cv-measure");
-  html.dataset.cvMeasured = "1";
+  void document.body.offsetHeight; // lay out with real sizes now, before the caller measures
 }
 
 export const planTrip = (dest?: string) => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: { dest } }));
