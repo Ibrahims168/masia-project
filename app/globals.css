@@ -233,7 +233,9 @@ html.a11y-still .quiz-stagger .grid > * { animation: none; }
    tablets pan the whole page left/right, which looks like the page shaking. Each top-level block clips its own
    horizontal overflow (clip keeps vertical overflow and position: sticky working). Older Safari without `clip`
    falls back to hidden on body. */
-main > * { overflow-x: clip; }
+/* Not the search card (#plan-search): its destination list and calendar open below the card, and Chrome then stops
+   clicks from reaching the part of the pop-up outside a box that clips (even on the x axis only). */
+main > :not(#plan-search) { overflow-x: clip; }
 
 /* Off-screen sections (components/PauseOffscreen.tsx) freeze their endless animations: no work for things nobody sees.
    The rule names the looping classes instead of `*`: when a section scrolls in or out, the browser then restyles
@@ -242,7 +244,7 @@ main > * { overflow-x: clip; }
 main > [data-off] :is(.marquee-track, .seal-spin, .float-heart, .bob, .bob-slow, .drift, .sheen, .dest-progress,
   .wa-float, .wa-badge, .wa-dot, .wa-btn, .sb-aurora, .sb-aurora-2, .sb-spin, .sb-scan, .sb-shimmer, .sb-flow, .ai-orb,
   .animate-ping, .animate-pulse, .animate-spin) { animation-play-state: paused !important; }
-@supports not (overflow: clip) { body { overflow-x: hidden; } main > * { overflow-x: hidden; } }
+@supports not (overflow: clip) { body { overflow-x: hidden; } main > :not(#plan-search) { overflow-x: hidden; } }
 
 
 /* Performance: these below-the-fold sections skip style, layout and paint until they come near the screen (the
