@@ -1,5 +1,6 @@
 "use client";
 import { useEffect } from "react";
+import { measureReady } from "@/lib/plan";
 
 // In-page links (#packages, #faq…): land with the section's content just under the fixed header,
 // instead of the section's top padding. Works for every section, whatever its padding.
@@ -8,6 +9,7 @@ export function AnchorScroll() {
     const go = (id: string, smooth = true) => {
       const el = document.getElementById(id);
       if (!el) return false;
+      measureReady(); // real section heights, not content-visibility estimates
       const target = (el.firstElementChild as HTMLElement | null) ?? el;
       // Page position without transforms (reveal animations start 18px lower).
       let top = 0;

@@ -1,11 +1,12 @@
 "use client";
 import { CheckCircle2, PlaneLanding, MonitorSmartphone, FileText, Ban, CircleHelp, Globe, Ticket } from "lucide-react";
 import { t, type Pair } from "@/lib/i18n";
+import type { VisaEntry } from "@/lib/destinations";
 
 // Shared by the visa check section and the trip quiz.
 export type Status = keyof typeof t.visaStatus;
 export type Rule = { s: Status; stay?: Pair; note?: Pair };
-export type VisaDest = (typeof t.visaDest)[number];
+export type VisaDest = VisaEntry;
 
 export const STYLE: Record<Status, { chip: string; dot: string; Icon: React.ElementType }> = {
   free:    { chip: "bg-[#E3F4EC] text-[#11663F] ring-[#11663F]/15", dot: "bg-[#22A06B]", Icon: CheckCircle2 },
@@ -17,12 +18,12 @@ export const STYLE: Record<Status, { chip: string; dot: string; Icon: React.Elem
   check:   { chip: "bg-sand-100 text-ink-soft ring-ink/10", dot: "bg-ink-soft", Icon: CircleHelp },
 };
 
-export const ruleFor = (d: VisaDest, pp: string): Rule => (d.rules as Record<string, Rule>)[pp] ?? { s: "check" };
+export const ruleFor = (d: VisaDest, pp: string): Rule => d.rules[pp] ?? { s: "check" };
 
 export function Flag({ k, size = 20 }: { k: string; size?: number }) {
   if (k === "other") return <Globe size={size} className="shrink-0 text-gold-deep" />;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/flags/${k}.svg`} alt="" width={size * 1.4} height={size} style={{ width: size * 1.4, height: size }} className="shrink-0 rounded-[3px] object-cover shadow-sm ring-1 ring-black/10" />;
+  return <img src={`/flags/${k}.svg`} alt="" width={size * 1.4} height={size} loading="lazy" decoding="async" style={{ width: size * 1.4, height: size }} className="shrink-0 rounded-[3px] object-cover shadow-sm ring-1 ring-black/10" />;
 }
 
 // Row of small flags (destinations/packages). Decorative: the country name is always shown next to it.

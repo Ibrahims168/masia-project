@@ -1,6 +1,7 @@
 "use client";
-import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, ArrowLeft, ArrowRight,Moon, Check, Minus, Sparkles, CalendarDays, PlaneTakeoff, Tag, ChevronLeft, ChevronRight, MessageCircle, Clock } from "lucide-react";
 import { t, p } from "@/lib/i18n";
 import { goToContact } from "@/lib/plan";
@@ -8,6 +9,7 @@ import { useLang } from "@/lib/lang";
 import { PACKAGES, WHATSAPP } from "@/lib/config";
 import { PKG_FLAGS } from "@/lib/flags";
 import { Flags } from "@/components/visa-shared";
+import { useFocusTrap } from "@/lib/useFocusTrap";
 import { TRAVEL, tr as trT } from "@/lib/travel";
 import { DealTag } from "@/components/DealTag";
 import { useDragToClose } from "@/lib/useDragToClose";
@@ -38,6 +40,7 @@ export function PackageModal({ pk: start, onClose }: { pk: Pkg; onClose: () => v
   const panel = useRef<HTMLDivElement>(null);
   // phones (bottom sheet): pull down from the top to close
   useDragToClose(panel, onClose, { scroller, media: "(max-width: 639px)" });
+  useFocusTrap(dialog);
   const [idx, setIdx] = useState(Math.max(0, PACKAGES.findIndex((p) => p.id === start.id)));
   const pk = PACKAGES[idx];
   const card = t.pk[pk.id as keyof typeof t.pk];
@@ -85,7 +88,7 @@ export function PackageModal({ pk: start, onClose }: { pk: Pkg; onClose: () => v
 
   function quote() {
     onClose();
-    window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { msg: `${card.n[lang]} · ${card.s[lang]}`, dest: d.form } }));
+    window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { from: "package", msg: `${card.n[lang]} · ${card.s[lang]}`, dest: d.form } }));
     setTimeout(() => goToContact(), 50);
   }
 
@@ -99,12 +102,14 @@ export function PackageModal({ pk: start, onClose }: { pk: Pkg; onClose: () => v
   const wa = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(`${L.waMsg[lang]}: ${card.n[lang]} (${pk.nights} ${t.pkNights[lang]})`)}`;
   const pad = (n: number) => String(n).padStart(2, "0");
 
-  return (
+  // Rendered on <body>: a modal inside a section would be positioned relative to that section if it is ever
+  // contained (content-visibility, transform, filter), instead of covering the screen.
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" ref={dialog} tabIndex={-1} style={{ outline: "none" }} aria-labelledby="pkg-title">
       <div className="fade-in absolute inset-0 bg-[#051127]/70 backdrop-blur-md" onClick={onClose} />
 
       {/* Previous / next package, outside the box */}
-      {[{ go: onPrev, I: PrevI, side: "start-3 lg:start-6", l: "Previous" }, { go: onNext, I: NextI, side: "end-3 lg:end-6", l: "Next" }].map(({ go, I, side, l }) => go && (
+      {[{ go: onPrev, I: PrevI, side: "start-3 lg:start-6", l: t.prev[lang] }, { go: onNext, I: NextI, side: "end-3 lg:end-6", l: t.next[lang] }].map(({ go, I, side, l }) => go && (
         <button key={l} type="button" onClick={go} aria-label={l}
           className={`absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/25 backdrop-blur-md transition hover:scale-105 hover:bg-white hover:text-ink sm:grid ${side}`}>
           <I size={24} />
@@ -114,11 +119,11 @@ export function PackageModal({ pk: start, onClose }: { pk: Pkg; onClose: () => v
       <div ref={panel} className="sheet-in relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-[2rem] bg-[#FAF8F4] shadow-[0_40px_120px_-30px_rgba(5,17,39,.7)] ring-1 ring-white/10 [will-change:transform] sm:mx-20 sm:max-w-[1240px] sm:rounded-[2rem]">
         {/* Banner */}
         <div className="relative h-52 shrink-0 sm:h-64 short:h-48">
-          <Image key={pk.id} src={`/img/${pk.img}.jpg`} alt={card.n[lang]} fill sizes="(max-width:640px) 100vw, 1024px" className="fade-in object-cover" />
+          <Photo key={pk.id} img={pk.img} alt={card.n[lang]} fill sizes="(max-width:640px) 100vw, 1024px" className="fade-in object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-[#051127] via-[#051127]/40 to-[#051127]/10" />
           <span className="absolute left-1/2 top-2.5 h-1.5 w-12 -translate-x-1/2 rounded-full bg-white/70 sm:hidden" />
           {/* X on tablet/desktop only (phones swipe down to close) */}
-          <button type="button" onClick={onClose} aria-label="Close"
+          <button type="button" onClick={onClose} aria-label={t.close[lang]}
             className="absolute end-4 top-4 z-20 hidden h-10 w-10 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-md transition hover:rotate-90 hover:bg-white hover:text-ink sm:grid">
             <X size={19} />
           </button>
@@ -235,11 +240,11 @@ export function PackageModal({ pk: start, onClose }: { pk: Pkg; onClose: () => v
           </div>
           {/* Package counter + desktop prev/next, so you can browse without closing */}
           <div className="hidden items-center gap-2 sm:flex lg:ms-auto lg:me-3">
-            {[{ go: onPrev, I: PrevI, l: "Previous" }].map(({ go, I, l }) => (
+            {[{ go: onPrev, I: PrevI, l: t.prev[lang] }].map(({ go, I, l }) => (
               <button key={l} type="button" onClick={go} disabled={!go} aria-label={l} className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-sand-300 transition hover:ring-gold disabled:opacity-30"><I size={18} /></button>
             ))}
             <span className="min-w-[64px] text-center text-sm font-extrabold tabular-nums text-ink" dir="ltr">{pad(idx + 1)} <span className="text-ink-soft">/ {pad(PACKAGES.length)}</span></span>
-            {[{ go: onNext, I: NextI, l: "Next" }].map(({ go, I, l }) => (
+            {[{ go: onNext, I: NextI, l: t.next[lang] }].map(({ go, I, l }) => (
               <button key={l} type="button" onClick={go} disabled={!go} aria-label={l} className="grid h-10 w-10 place-items-center rounded-full ring-1 ring-sand-300 transition hover:ring-gold disabled:opacity-30"><I size={18} /></button>
             ))}
           </div>
@@ -252,11 +257,12 @@ export function PackageModal({ pk: start, onClose }: { pk: Pkg; onClose: () => v
             <span className="whitespace-nowrap">{t.pkQuote[lang]}</span>
             <Arrow size={18} className="transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
           </button>
-          {[{ go: onPrev, I: PrevI, l: "Previous" }, { go: onNext, I: NextI, l: "Next" }].map(({ go, I, l }) => (
+          {[{ go: onPrev, I: PrevI, l: t.prev[lang] }, { go: onNext, I: NextI, l: t.next[lang] }].map(({ go, I, l }) => (
             <button key={l} type="button" onClick={go} disabled={!go} aria-label={l} className="grid h-12 w-12 shrink-0 place-items-center rounded-full ring-1 ring-sand-300 disabled:opacity-30 sm:hidden"><I size={20} /></button>
           ))}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

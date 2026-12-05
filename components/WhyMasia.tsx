@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { ArrowLeft, ArrowRight, Star, ShieldCheck, Headphones, Zap, Layers, CheckCheck, BadgeCheck, Send, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { t, p } from "@/lib/i18n";
@@ -85,7 +85,7 @@ function ChatMessages({ lang, stage, typing, className }: { lang: Lang; stage: n
       {chat.map((c, i) => stage >= c.from && (
         <div key={i} className={`wa-msg relative max-w-[84%] shrink-0 rounded-2xl px-3 py-1.5 text-[13px] leading-snug shadow-[0_1px_1px_rgba(0,0,0,.3)] ${c.me ? "self-end rounded-ee-md bg-[#005C4B]" : "self-start rounded-es-md bg-[#1F2C34]"} ${c.from === 5 && stage >= LAST ? "mb-3" : ""}`}>
           {c.m[lang]}
-          <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-white/45" dir="ltr">
+          <span className="mt-0.5 flex items-center justify-end gap-1 text-[10px] text-white/80" dir="ltr">
             {/* grey ticks until the planner has read it, then blue */}
             {c.at}{c.me && <CheckCheck size={13} className={`transition-colors duration-700 ${stage > c.from ? "text-[#53BDEB]" : "text-white/45"}`} />}
           </span>
@@ -146,7 +146,7 @@ export function WhyMasia() {
       <div ref={panel} className="relative overflow-hidden rounded-[2.1rem] p-[1.5px] shadow-[0_30px_80px_-30px_rgba(5,17,39,.7)]">
       <div aria-hidden className="sb-spin absolute -inset-[60%] bg-[conic-gradient(from_0deg,transparent_0deg,#D7B576_50deg,transparent_110deg,transparent_180deg,#25D366_230deg,transparent_290deg)] opacity-70" />
       <div className="relative isolate overflow-hidden rounded-[2rem] bg-[#061028] text-white">
-        <Image src="/img/maldives.jpg" alt="" fill sizes="(max-width:1280px) 100vw, 1280px" className="-z-30 object-cover opacity-25" />
+        <Photo img="sections/why" alt="" fill sizes="(max-width:1280px) 100vw, 1280px" className="-z-30 object-cover opacity-25" />
         <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-br from-[#0B1A3D]/90 via-[#061028]/95 to-[#051127]" />
         <div aria-hidden className="sb-aurora pointer-events-none absolute -end-24 -top-32 -z-10 size-[26rem] rounded-full bg-[radial-gradient(closest-side,rgba(215,181,118,.25),transparent)] blur-2xl" />
         <div aria-hidden className="sb-aurora-2 pointer-events-none absolute -bottom-40 -start-24 -z-10 size-[28rem] rounded-full bg-[radial-gradient(closest-side,rgba(37,211,102,.18),transparent)] blur-2xl" />

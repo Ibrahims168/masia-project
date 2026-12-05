@@ -4,13 +4,9 @@ import { Sun, Moon } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { useLang } from "@/lib/lang";
 
-// IANA time zone for each destination key in t.dest.
-export const ZONES: Record<string, string> = {
-  bangkok: "Asia/Bangkok", phuket: "Asia/Bangkok", krabi: "Asia/Bangkok", samui: "Asia/Bangkok", phangan: "Asia/Bangkok",
-  japan: "Asia/Tokyo", vietnam: "Asia/Ho_Chi_Minh", maldives: "Indian/Maldives",
-  paris: "Europe/Paris", rome: "Europe/Rome", prague: "Europe/Prague", amsterdam: "Europe/Amsterdam", swiss: "Europe/Zurich", santorini: "Europe/Athens",
-  athens: "Europe/Athens", mykonos: "Europe/Athens", crete: "Europe/Athens", rhodes: "Europe/Athens", cyprus: "Asia/Nicosia", budapest: "Europe/Budapest",
-};
+// IANA time zone for each destination: from the shared registry (lib/destinations).
+export { ZONES } from "@/lib/destinations";
+import type { Region } from "@/lib/destinations";
 
 /** Current time, ticking every 30 s. null until mounted (the server can't know the visitor's clock). */
 export function useNow() {
@@ -31,13 +27,13 @@ export function timeIn(now: Date, zone: string) {
 }
 
 // Hours ahead of / behind Israel (handles DST on both sides).
-function offsetH(now: Date, zone: string) {
+export function offsetH(now: Date, zone: string) {
   const at = (z: string) => new Date(now.toLocaleString("en-US", { timeZone: z })).getTime();
   return Math.round(((at(zone) - at("Asia/Jerusalem")) / 36e5) * 2) / 2;
 }
 
 // Three clocks per region: the zones our travellers actually fly to.
-const CLOCKS: Record<"asia" | "europe", { zone: string; n: { en: string; ar: string; he: string } }[]> = {
+const CLOCKS: Record<Region | "all", { zone: string; n: { en: string; ar: string; he: string } }[]> = {
   europe: [
     { zone: "Europe/London", n: { en: "London", ar: "لندن", he: "לונדון" } },
     { zone: "Europe/Paris", n: { en: "Central Europe", ar: "وسط أوروبا", he: "מרכז אירופה" } },
@@ -48,11 +44,31 @@ const CLOCKS: Record<"asia" | "europe", { zone: string; n: { en: string; ar: str
     { zone: "Asia/Tokyo", n: { en: "Japan", ar: "اليابان", he: "יפן" } },
     { zone: "Indian/Maldives", n: { en: "Maldives", ar: "المالديف", he: "המלדיביים" } },
   ],
+  caucasus: [
+    { zone: "Asia/Tbilisi", n: { en: "Tbilisi", ar: "تبليسي", he: "טביליסי" } },
+    { zone: "Asia/Baku", n: { en: "Baku", ar: "باكو", he: "באקו" } },
+    { zone: "Asia/Tashkent", n: { en: "Samarkand", ar: "سمرقند", he: "סמרקנד" } },
+  ],
+  "north-america": [
+    { zone: "America/New_York", n: { en: "New York", ar: "نيويورك", he: "ניו יורק" } },
+    { zone: "America/Chicago", n: { en: "Chicago", ar: "شيكاغو", he: "שיקגו" } },
+    { zone: "America/Los_Angeles", n: { en: "Los Angeles", ar: "لوس أنجلوس", he: "לוס אנג׳לס" } },
+  ],
+  africa: [
+    { zone: "Africa/Casablanca", n: { en: "Morocco", ar: "المغرب", he: "מרוקו" } },
+    { zone: "Europe/London", n: { en: "London", ar: "لندن", he: "לונדון" } },
+    { zone: "Europe/Lisbon", n: { en: "Lisbon", ar: "لشبونة", he: "ליסבון" } },
+  ],
+  all: [
+    { zone: "America/New_York", n: { en: "New York", ar: "نيويورك", he: "ניו יורק" } },
+    { zone: "Europe/London", n: { en: "London", ar: "لندن", he: "לונדון" } },
+    { zone: "Asia/Bangkok", n: { en: "Thailand", ar: "تايلاند", he: "תאילנד" } },
+  ],
 };
 const HOURS = { en: "h vs Israel", ar: "س عن إسرائيل", he: "שע׳ מישראל" };
 const SAME = { en: "Same as Israel", ar: "نفس توقيت إسرائيل", he: "כמו בישראל" };
 
-export function LocalTimes({ region = "europe" }: { region?: "asia" | "europe" }) {
+export function LocalTimes({ region = "europe" }: { region?: Region | "all" }) {
   const { lang } = useLang();
   const now = useNow();
   return (

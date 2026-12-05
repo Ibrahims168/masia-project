@@ -32,14 +32,15 @@ body { @apply bg-[#F8F6F1] text-ink font-sans antialiased; text-rendering: optim
   letter-spacing: .01em;
 }
 
-/* Reveal on scroll: only hides content once JS has marked the page ready, so no-JS still shows everything. */
-.reveal-ready [data-reveal] {
+/* Reveal on scroll (components/Reveal.tsx): only blocks that JS found below the screen are hidden, so the first
+   paint and no-JS show everything. */
+[data-reveal][data-below] {
   opacity: 0;
   transform: translateY(18px);
   transition: opacity .7s cubic-bezier(.22,1,.36,1), transform .7s cubic-bezier(.22,1,.36,1);
   transition-delay: var(--d, 0ms);
 }
-.reveal-ready [data-reveal][data-in] { opacity: 1; transform: none; }
+[data-reveal][data-below][data-in] { opacity: 1; transform: none; }
 
 /* Hero slow zoom */
 @keyframes hero-zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
@@ -135,7 +136,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
-  .reveal-ready [data-reveal] { opacity: 1; transform: none; }
+  [data-reveal][data-below] { opacity: 1; transform: none; }
   .marquee { -webkit-mask-image: none; mask-image: none; }
   .marquee-track { animation: none !important; width: auto; flex-wrap: wrap; justify-content: center; }
   .marquee-dup { display: none; }
@@ -156,7 +157,7 @@ html.a11y-links a { text-decoration: underline !important; text-underline-offset
 html.a11y-font body, html.a11y-font body * { font-family: Arial, "Heebo", sans-serif !important; letter-spacing: .02em; }
 html.a11y-focus *:focus, html.a11y-focus *:focus-visible { outline: 4px solid #1B5FD9 !important; outline-offset: 3px !important; box-shadow: 0 0 0 7px #fff !important; }
 html.a11y-still *, html.a11y-still *::before, html.a11y-still *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
-html.a11y-still .reveal-ready [data-reveal] { opacity: 1; transform: none; }
+html.a11y-still [data-reveal][data-below] { opacity: 1; transform: none; }
 html.a11y-still .marquee-track { width: auto; flex-wrap: wrap; justify-content: center; }
 html.a11y-still .marquee-dup { display: none; }
 html.a11y-still .marquee { -webkit-mask-image: none; mask-image: none; }
@@ -234,12 +235,28 @@ html.a11y-still .quiz-stagger .grid > * { animation: none; }
    falls back to hidden on body. */
 main > * { overflow-x: clip; }
 
-/* Off-screen sections (components/PauseOffscreen.tsx) freeze their animations: no work for things nobody sees. */
-main > [data-off] *, main > [data-off] *::before, main > [data-off] *::after { animation-play-state: paused !important; }
+/* Off-screen sections (components/PauseOffscreen.tsx) freeze their endless animations: no work for things nobody sees.
+   The rule names the looping classes instead of `*`: when a section scrolls in or out, the browser then restyles
+   only those few elements, not the section's hundreds of descendants (on load that was ~300 ms on a mid-range phone).
+   A new endless animation class must be added here to be paused off screen. */
+main > [data-off] :is(.marquee-track, .seal-spin, .float-heart, .bob, .bob-slow, .drift, .sheen, .dest-progress,
+  .wa-float, .wa-badge, .wa-dot, .wa-btn, .sb-aurora, .sb-aurora-2, .sb-spin, .sb-scan, .sb-shimmer, .sb-flow, .ai-orb,
+  .animate-ping, .animate-pulse, .animate-spin) { animation-play-state: paused !important; }
 @supports not (overflow: clip) { body { overflow-x: hidden; } main > * { overflow-x: hidden; } }
 
-/* Services trip photo: slow zoom when a new trip type is picked */
-@keyframes ken-burns { from { transform: scale(1.08); } to { transform: scale(1); } }
-.ken-burns { animation: ken-burns 6s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .ken-burns { animation: none; } }
-.a11y-still .ken-burns { animation: none; }
+
+/* Performance: these below-the-fold sections skip style, layout and paint until they come near the screen (the
+   homepage has ~4,500 elements; rendering all of them up front blocked phones for seconds). The content stays in the
+   HTML, so search engines and screen readers still get everything. `auto` makes the browser remember each section's
+   real height once shown; before an in-page jump, lib/plan.ts → measureReady() adds .cv-measure for one frame so the
+   jump lands exactly.
+   Only sections whose content stays inside their own box are listed: content-visibility also clips painting at the
+   section edge, which would cut the soft glows / shadow gutters that spill out of jewish, whatsapp-deals,
+   book-yourself, newsletter, about, visa and instagram. Pop-ups inside a listed section must render on <body>
+   (createPortal), because the section also becomes the containing block for position: fixed. */
+@supports (content-visibility: auto) {
+  html:not(.cv-measure) :is(#destinations, #quiz, #services, #trust, #reviews, #faq, #contact, main > footer) {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 900px;
+  }
+}

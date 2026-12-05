@@ -1,44 +1,48 @@
 "use client";
-import { useLayoutEffect } from "react";
-
-// Nearest ancestor that scrolls sideways (a swipe slider on phones), if any.
-function sideScroller(el: HTMLElement) {
-  for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
-    const o = getComputedStyle(p).overflowX;
-    if (o === "auto" || o === "scroll") return p;
-  }
-  return null;
-}
+import { useEffect } from "react";
 
 // Fades in every [data-reveal] element as it scrolls into view.
-// The "shown" flag is a data attribute, not a class: React rewrites className whenever
-// a component re-renders (hover, open/close), which would otherwise hide the element again.
-// Cards inside a sideways slider are revealed together with the slider: otherwise the ones
-// off to the side stay invisible and fade in mid-swipe, which feels jerky.
+//
+// Nothing is hidden up front (no-JS and the first paint show everything). An IntersectionObserver then reports, as
+// part of the browser's normal next frame, where each element is: those still below the screen get `data-below`
+// (hidden by CSS, invisible to the visitor because they are off screen) and fade in, via `data-in`, when they
+// scroll into view. Elements already on screen, or above it after a reload half-way down, are simply left alone.
+// The observer does the measuring, so hydration never forces a page-wide style and layout pass (the previous
+// version read getComputedStyle / getBoundingClientRect for every element: ~0.7 s of blocking work on phones).
+//
+// The flags are data attributes, not classes: React rewrites className whenever a component re-renders (hover,
+// open/close), which would otherwise hide the element again. Cards inside a sideways slider are revealed together
+// with the slider: otherwise the ones off to the side stay invisible and fade in mid-swipe, which feels jerky.
+const SLIDER = ".overflow-x-auto, .overflow-x-scroll";
+
 export function Reveal() {
-  useLayoutEffect(() => {
-    const root = document.documentElement;
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
-    const show = (el: Element) => el.setAttribute("data-in", "");
-    // Measure everything first, then write: interleaving reads and writes forces a
-    // full-page layout per element, which is very slow on phones.
-    const h = window.innerHeight;
-    const targets = els.map((el) => sideScroller(el) ?? el);
-    const onScreen = targets.map((t) => t.getBoundingClientRect().top < h);
-    els.forEach((el, i) => onScreen[i] && show(el)); // already visible: no flash on load
-    root.classList.add("reveal-ready");
+  useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
     const groups = new Map<Element, HTMLElement[]>();
-    els.forEach((el, i) => { if (!onScreen[i]) groups.set(targets[i], [...(groups.get(targets[i]) ?? []), el]); });
+    for (const el of document.querySelectorAll<HTMLElement>("[data-reveal]")) {
+      const target = el.parentElement?.closest(SLIDER) ?? el;
+      groups.set(target, [...(groups.get(target) ?? []), el]);
+    }
+    const seen = new Set<Element>();
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => {
-        if (!e.isIntersecting) return;
-        groups.get(e.target)?.forEach(show);
-        io.unobserve(e.target);
+        const els = groups.get(e.target) ?? [];
+        const first = !seen.has(e.target);
+        seen.add(e.target);
+        if (e.isIntersecting) {
+          if (!first) els.forEach((el) => el.setAttribute("data-in", ""));
+          io.unobserve(e.target);
+        } else if (first) {
+          // fully below the screen: hide now, fade in later. Anything else (in the bottom strip the margin
+          // excludes, or above the screen after a reload half-way down) stays visible for good.
+          if (e.boundingClientRect.top >= window.innerHeight) els.forEach((el) => el.setAttribute("data-below", ""));
+          else io.unobserve(e.target);
+        }
       }),
       { rootMargin: "0px 0px -8% 0px" },
     );
     groups.forEach((_, t) => io.observe(t));
-    return () => { io.disconnect(); root.classList.remove("reveal-ready"); };
+    return () => io.disconnect();
   }, []);
   return null;
 }

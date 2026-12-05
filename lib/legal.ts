@@ -75,11 +75,12 @@ export const LEGAL: Record<DocKey, { he: Doc; en: Doc }> = {
         ] },
         { h: "עם מי המידע משותף", p: [
           "עם ספקי שירותי התיירות הדרושים להזמנה שלכם, ורק במידה הנדרשת.",
-          "עם ספק שירות שליחת הטפסים שלנו, המעביר את הפניות לתיבת הדוא״ל של המשרד.",
+          "עם ספקי התשתית שלנו, במידה הנדרשת להפעלת האתר: ספק האחסון של האתר, ספק הדוא״ל שדרכו נשלחות הפניות לתיבת הדוא״ל של המשרד, וספק מסד הנתונים שבו נשמרת הפנייה (מוצפנת) עד שהיא מגיעה אלינו.",
           "עם רשויות, כאשר הדבר נדרש לפי דין.",
         ] },
         { h: "אבטחה ושמירה", p: [
-          "אנו נוקטים אמצעים סבירים לאבטחת המידע. המידע נשמר רק כל עוד הוא נחוץ למטרות שלשמן נאסף או כנדרש לפי דין.",
+          "אנו נוקטים אמצעים סבירים לאבטחת המידע. פרטי פנייה שנשלחת דרך האתר נשמרים מוצפנים כדי שלא תאבד אם שליחת הדוא״ל נכשלת, ונמחקים ממסד הנתונים כ-30 יום לאחר שהפנייה נמסרה לנו. רשומה טכנית ללא פרטים אישיים (מספר אסמכתא, תאריך וסטטוס המסירה) נמחקת לאחר 12 חודשים.",
+          "מידע שהגיע לתיבת הדוא״ל שלנו או שמשמש לטיפול בהזמנה נשמר רק כל עוד הוא נחוץ למטרות שלשמן נאסף או כנדרש לפי דין.",
         ] },
         { h: "הזכויות שלכם", p: [
           "אתם רשאים לבקש לעיין במידע שנשמר עליכם, לתקן אותו או לבקש למחוק אותו. פנו אלינו בדוא״ל {email} או בטלפון {phone}.",
@@ -106,10 +107,13 @@ export const LEGAL: Record<DocKey, { he: Doc; en: Doc }> = {
         ] },
         { h: "Who we share it with", p: [
           "The travel suppliers needed for your booking, and only as much as needed.",
-          "Our form-delivery provider, which forwards your request to our office inbox.",
+          "Our infrastructure providers, only as needed to run the site: the website host, the e-mail provider that delivers your request to our office inbox, and the database provider where the request is stored (encrypted) until it reaches us.",
           "Authorities, when required by law.",
         ] },
-        { h: "Security and retention", p: ["We take reasonable measures to protect your information and keep it only as long as needed for its purpose or as required by law."] },
+        { h: "Security and retention", p: [
+          "We take reasonable measures to protect your information. A request sent through the website is stored encrypted so it is not lost if e-mail delivery fails, and its details are deleted from the database about 30 days after it reaches us. A technical record without personal details (reference number, date and delivery status) is deleted after 12 months.",
+          "Information in our inbox or used to handle a booking is kept only as long as needed for its purpose or as required by law.",
+        ] },
         { h: "Your rights", p: ["You may ask to see, correct or delete the information we hold about you. Contact us at {email} or {phone}."] },
         { h: "Cookies and browser storage", p: ["The site stores your language, accessibility settings and trip-finder progress in your browser. You can clear this in your browser settings. If we add analytics tools (such as Google Analytics) we will update this policy."] },
         { h: "Contact", p: ["{name} · {address} · {email} · {phone}"] },
@@ -169,6 +173,7 @@ export const legalUi = {
   back: { he: "חזרה לאתר", en: "Back to the site", ar: "العودة إلى الموقع" },
   updated: { he: "עודכן", en: "Updated", ar: "آخر تحديث" },
   todo: { he: "[להשלמה]", en: "[to be completed]", ar: "[للاستكمال]" },
+  credits: { he: "קרדיט לתמונות", en: "Photo credits", ar: "حقوق الصور" },
   links: {
     accessibility: { he: "הצהרת נגישות", en: "Accessibility", ar: "إمكانية الوصول" },
     privacy: { he: "מדיניות פרטיות", en: "Privacy policy", ar: "سياسة الخصوصية" },

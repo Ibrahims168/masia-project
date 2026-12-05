@@ -1,10 +1,10 @@
 [
   {
     "name": "paris",
-    "file": "La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_août_2014_(2).jpg",
-    "license": "CC BY-SA 2.0",
-    "artist": "Yann Caradec from Paris, France",
-    "page": "https://commons.wikimedia.org/wiki/File:La_Tour_Eiffel_vue_de_la_Tour_Saint-Jacques,_Paris_ao%C3%BBt_2014_(2).jpg"
+    "file": "Panoramic_view_on_the_illuminated_7th_arrondissement_of_Paris_at_sunset_in_France.jpg",
+    "license": "CC BY-SA 4.0",
+    "artist": "Basile Morin",
+    "page": "https://commons.wikimedia.org/wiki/File:Panoramic_view_on_the_illuminated_7th_arrondissement_of_Paris_at_sunset_in_France.jpg"
   },
   {
     "name": "rome",
@@ -22,10 +22,10 @@
   },
   {
     "name": "amsterdam",
-    "file": "Amsterdam_Canals_(23585867048).jpg",
+    "file": "Amsterdam_Canal_Houses_(52556779860).jpg",
     "license": "CC BY 2.0",
-    "artist": "Billie Grace Ward from New York, USA",
-    "page": "https://commons.wikimedia.org/wiki/File:Amsterdam_Canals_(23585867048).jpg"
+    "artist": "Nan Palmero from San Antonio, TX, USA",
+    "page": "https://commons.wikimedia.org/wiki/File:Amsterdam_Canal_Houses_(52556779860).jpg"
   },
   {
     "name": "swiss",
@@ -43,10 +43,10 @@
   },
   {
     "name": "venice",
-    "file": "Venezia_aerial_view.jpg",
+    "file": "Santa_Maria_della_Salute_and_the_Grand_Canal_at_golden_hour,_Venice_(2023).jpg",
     "license": "CC BY-SA 4.0",
-    "artist": "kallerna",
-    "page": "https://commons.wikimedia.org/wiki/File:Venezia_aerial_view.jpg"
+    "artist": "Paul Colin Hennig firstdorsal.eu",
+    "page": "https://commons.wikimedia.org/wiki/File:Santa_Maria_della_Salute_and_the_Grand_Canal_at_golden_hour,_Venice_(2023).jpg"
   },
   {
     "name": "jw-prague",
@@ -85,17 +85,17 @@
   },
   {
     "name": "jw-paris",
-    "file": "Rue_Rosiers_-_Paris_IV_(FR75)_-_2021-05-25_-_1.jpg",
-    "license": "CC BY-SA 4.0",
-    "artist": "Chabe01",
-    "page": "https://commons.wikimedia.org/wiki/File:Rue_Rosiers_-_Paris_IV_(FR75)_-_2021-05-25_-_1.jpg"
+    "file": "Jewish_quarter,_rue_des_Rosiers,_Le_Marais,_Paris_2016.jpg",
+    "license": "CC BY 2.0",
+    "artist": "Guilhem Vellut from Paris, France",
+    "page": "https://commons.wikimedia.org/wiki/File:Jewish_quarter,_rue_des_Rosiers,_Le_Marais,_Paris_2016.jpg"
   },
   {
     "name": "jw-krakow",
-    "file": "Remuh_Synagogue,_40_Szeroka_street,_Kazimierz,_Krakow,_Poland.jpg",
+    "file": "Old_Synagogue,_24_Szeroka_Street,_Kazimierz,_Kraków,_Poland.jpg",
     "license": "CC BY-SA 4.0",
-    "artist": "Zygmunt Put",
-    "page": "https://commons.wikimedia.org/wiki/File:Remuh_Synagogue,_40_Szeroka_street,_Kazimierz,_Krakow,_Poland.jpg"
+    "artist": "Jeremiah Z. Cockroach",
+    "page": "https://commons.wikimedia.org/wiki/File:Old_Synagogue,_24_Szeroka_Street,_Kazimierz,_Krak%C3%B3w,_Poland.jpg"
   },
   {
     "name": "jw-vienna",
@@ -183,10 +183,10 @@
   },
   {
     "name": "samui",
-    "file": "Koh_Samui,_Island,_Beach,_Thailand.jpg",
-    "license": "CC BY 4.0",
-    "artist": "Vyacheslav Argenberg",
-    "page": "https://commons.wikimedia.org/wiki/File:Koh_Samui,_Island,_Beach,_Thailand.jpg"
+    "file": "Angthong_National_Marine_Park.jpg",
+    "license": "CC BY-SA 3.0",
+    "artist": "Ditsakul",
+    "page": "https://commons.wikimedia.org/wiki/File:Angthong_National_Marine_Park.jpg"
   },
   {
     "name": "phangan",
@@ -204,10 +204,10 @@
   },
   {
     "name": "thessaloniki",
-    "file": "The_White_Tower_of_Thessaloniki_-_1.jpg",
+    "file": "The_White_Tower_of_Thessaloniki,_Greece.jpg",
     "license": "CC BY-SA 4.0",
     "artist": "Annatsach",
-    "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_of_Thessaloniki_-_1.jpg"
+    "page": "https://commons.wikimedia.org/wiki/File:The_White_Tower_of_Thessaloniki,_Greece.jpg"
   },
   {
     "name": "bucharest",

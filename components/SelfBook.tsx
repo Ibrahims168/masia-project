@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { useEffect, useState } from "react";
 import { Search, ArrowLeft, ArrowRight, MessageCircle, Globe2, Clock3, MailCheck, Sparkles, SlidersHorizontal, Check, Lock } from "lucide-react";
 import { p } from "@/lib/i18n";
@@ -148,7 +148,7 @@ export function SelfBook() {
 
             {/* page: photo, title, search panel */}
             <div className="relative isolate flex flex-col justify-center px-3 py-5 sm:min-h-[30rem] sm:py-8 sm:px-6 lg:min-h-[34rem] short:lg:min-h-[28rem]" dir={lang === "en" ? "ltr" : "rtl"}>
-              <Image src="/img/hero/paris.jpg" alt="" fill sizes="(max-width:1024px) 95vw, 560px" className="-z-20 object-cover object-[50%_35%] transition-transform duration-[1800ms] ease-out group-hover:scale-105" />
+              <Photo img="sections/selfbook" alt="" fill sizes="(max-width:1024px) 95vw, 560px" className="-z-20 object-cover transition-transform duration-[1800ms] ease-out group-hover:scale-105" />
               <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-b from-[#0B1A3D]/20 via-transparent to-[#051127]/35" />
 
               <p className="text-center text-[19px] font-extrabold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,.35)] sm:text-[28px]">{tx.sysH[lang]}</p>

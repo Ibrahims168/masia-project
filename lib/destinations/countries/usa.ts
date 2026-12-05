@@ -1,0 +1,133 @@
+import { p } from "@/lib/i18n";
+import type { CountryEntry } from "../types";
+import { CHECKED, DOC_PASSPORT, DOC_RETURN, DOC_HOTEL, CHABAD } from "./shared";
+import { USA_EXTRA } from "./usa-cities";
+
+const NYC = p("New York", "نيويورك", "ניו יורק");
+
+export const usa: CountryEntry = {
+  iso: "us",
+  name: p("United States", "الولايات المتحدة", "ארצות הברית"),
+  dest: {
+    k: "usa", country: "us", r: "north-america", img: "dest/usa", form: "New York, USA", tz: "UTC−5", zone: "America/New_York",
+    n: p("New York & the East Coast", "نيويورك والساحل الشرقي", "ניו יורק והחוף המזרחי"),
+    c: p("Manhattan · Brooklyn · Washington, D.C.", "مانهاتن · بروكلين · واشنطن العاصمة", "מנהטן · ברוקלין · וושינגטון הבירה"),
+    b: p("Apr – Jun · Sep – Nov", "أبريل – يونيو · سبتمبر – نوفمبر", "אפר׳ – יוני · ספט׳ – נוב׳"),
+    d: p("Manhattan's skyline, Broadway shows, world-class museums and a train ride to Washington, now visa-free for Israelis with an ESTA.",
+      "أفق مانهاتن وعروض برودواي ومتاحف عالمية ورحلة بالقطار إلى واشنطن، والدخول الآن بدون تأشيرة للإسرائيليين مع تصريح ESTA.",
+      "קו הרקיע של מנהטן, מחזות בברודוויי, מוזיאונים ברמה עולמית ונסיעה ברכבת לוושינגטון, ועכשיו בלי ויזה לישראלים עם ESTA."),
+    intro: p("New York is the classic first visit: museums, Central Park and neighbourhoods that each feel like a different city. Add Washington, D.C. or Boston by train, or combine it with Miami, Orlando or the West Coast.",
+      "نيويورك هي الزيارة الأولى الكلاسيكية: متاحف وسنترال بارك وأحياء يبدو كل منها مدينة مختلفة. أضف واشنطن العاصمة أو بوسطن بالقطار، أو اجمعها مع ميامي أو أورلاندو أو الساحل الغربي.",
+      "ניו יורק היא הביקור הראשון הקלאסי: מוזיאונים, סנטרל פארק ושכונות שכל אחת מהן מרגישה כמו עיר אחרת. הוסיפו את וושינגטון או בוסטון ברכבת, או שלבו אותה עם מיאמי, אורלנדו או החוף המערבי."),
+    cur: p("US dollar (USD)", "الدولار الأمريكي (USD)", "דולר אמריקאי (USD)"),
+    cities: [NYC, p("Brooklyn", "بروكلين", "ברוקלין"), p("Washington, D.C.", "واشنطن العاصمة", "וושינגטון הבירה"), p("Boston", "بوسطن", "בוסטון"), p("Philadelphia", "فيلادلفيا", "פילדלפיה")],
+    hotels: ["The Plaza, New York", "The Peninsula New York", "The St. Regis New York", "The Ritz-Carlton New York, Central Park", "The Mark, New York"],
+    sights: [
+      p("Central Park & the Metropolitan Museum of Art", "سنترال بارك ومتحف المتروبوليتان للفنون", "סנטרל פארק ומוזיאון המטרופוליטן"),
+      p("Statue of Liberty & Ellis Island", "تمثال الحرية وجزيرة إليس", "פסל החירות ואליס איילנד"),
+      p("Times Square & a Broadway show", "تايمز سكوير وعرض في برودواي", "טיימס סקוור ומחזה בברודוויי"),
+      p("Brooklyn Bridge walk & DUMBO", "المشي على جسر بروكلين وحي دامبو", "הליכה על גשר ברוקלין ושכונת דאמבו"),
+      p("9/11 Memorial & Museum", "النصب التذكاري ومتحف 11 سبتمبر", "אנדרטת ומוזיאון 11 בספטמבר"),
+      p("Day trip to Washington, D.C.: the Capitol & the Smithsonian museums", "رحلة يومية إلى واشنطن: الكابيتول ومتاحف سميثسونيان", "טיול יום לוושינגטון: הקפיטול ומוזיאוני הסמית׳סוניאן"),
+    ],
+    airport: "New York JFK · Newark (EWR)",
+    airports: [
+      { code: "JFK", city: NYC }, { code: "EWR", city: p("Newark / New York", "نيوارك / نيويورك", "ניוארק / ניו יורק") },
+    ],
+    around: p("New York: subway and buses (tap to pay with a card or phone), taxis and ride apps. To Washington, Philadelphia and Boston: Amtrak trains; to Florida and the West Coast: domestic flights.",
+      "نيويورك: المترو والحافلات (الدفع بلمس البطاقة أو الهاتف) وسيارات الأجرة وتطبيقات التوصيل. إلى واشنطن وفيلادلفيا وبوسطن: قطارات Amtrak؛ وإلى فلوريدا والساحل الغربي: رحلات داخلية.",
+      "ניו יורק: רכבת תחתית ואוטובוסים (תשלום בהצמדת כרטיס או טלפון), מוניות ואפליקציות הסעה. לוושינגטון, לפילדלפיה ולבוסטון: רכבות Amtrak; לפלורידה ולחוף המערבי: טיסות פנים."),
+    tip: p("Prices are shown before sales tax, and a tip of 18–22% is expected in restaurants.",
+      "الأسعار تُعرض قبل ضريبة المبيعات، ويُتوقع إكرامية 18–22% في المطاعم.",
+      "המחירים מוצגים לפני מס מכירה, ובמסעדות מצופה טיפ של 18–22%."),
+    tips: [
+      p("Buy a local eSIM or a US roaming package: Israeli roaming can be expensive.", "اشترِ شريحة eSIM محلية أو باقة تجوال أمريكية: التجوال الإسرائيلي قد يكون مكلفاً.", "קנו eSIM מקומי או חבילת גלישה לארה״ב: נדידה ישראלית עלולה להיות יקרה."),
+      p("Medical care is very expensive: travel insurance with high medical cover is a must.", "العلاج الطبي مكلف جداً: تأمين سفر بتغطية طبية عالية ضروري.", "טיפול רפואי יקר מאוד: ביטוח נסיעות עם כיסוי רפואי גבוה הוא חובה."),
+      p("Book Broadway tickets and the Statue of Liberty ferry ahead in high season.", "احجز تذاكر برودواي وعبّارة تمثال الحرية مسبقاً في الموسم المرتفع.", "הזמינו מראש כרטיסים לברודוויי ולמעבורת לפסל החירות בעונה."),
+    ],
+    flags: ["us"], popular: true, jewish: ["newyork"], visa: "usa", checked: CHECKED, isNew: true,
+    travel: { direct: "yes", hours: "11–12", airlines: ["El Al"], meal: "90–180", taxi: "60–120", transit: "10–11", hotel: "1,100–2,200",
+      note: p("Non-stop to New York; other US cities may need a connection.", "رحلات مباشرة إلى نيويورك؛ مدن أمريكية أخرى قد تتطلب توقفاً.", "טיסות ישירות לניו יורק; לערים אחרות ייתכן שיידרש קונקשן.") },
+    good: { plug: "A · B · 120V", adapter: true,
+      lang: p("English", "الإنجليزية", "אנגלית"),
+      tip: p("18–22% in restaurants; $1–2 per drink at bars", "18–22% في المطاعم؛ 1–2$ لكل مشروب في الحانات", "18–22% במסעדות; 1–2$ לכל משקה בבר") },
+    fit: { who: [3, 3, 3, 3, 3, 3], vibe: [1, 3, 3, 2, 3, 3], len: [1, 2, 3, 3], stay: [1, 2, 3, 2], minBudget: 2 },
+    seasons: "lllgbbggbbgg",
+  },
+  extra: USA_EXTRA,
+  visa: {
+    k: "usa", img: "dest/usa", flag: "us", form: "New York, USA", r: "north-america",
+    n: p("United States", "الولايات المتحدة", "ארצות הברית"),
+    links: [{ l: "ESTA (CBP)", href: "https://esta.cbp.dhs.gov/" }, { l: "Visa Waiver Program", href: "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html" }],
+    extra: p("Israel joined the US Visa Waiver Program in 2023. Use only the official esta.cbp.dhs.gov site: look-alike sites charge extra.",
+      "انضمت إسرائيل إلى برنامج الإعفاء الأمريكي من التأشيرة عام 2023. استخدم الموقع الرسمي esta.cbp.dhs.gov فقط: المواقع المقلدة تفرض رسوماً إضافية.",
+      "ישראל הצטרפה לתוכנית פטור הוויזה של ארה״ב ב-2023. השתמשו רק באתר הרשמי esta.cbp.dhs.gov: אתרים מתחזים גובים תוספת."),
+    rules: {
+      il: { s: "evisa", stay: p("Up to 90 days per visit", "حتى 90 يوماً في كل زيارة", "עד 90 יום בכל ביקור"),
+        note: p("Apply for an ESTA online before you fly (about $40). You need a biometric e-passport.", "قدّم طلب ESTA عبر الإنترنت قبل السفر (نحو 40$). تحتاج جواز سفر بيومترياً إلكترونياً.", "הגישו בקשת ESTA באתר לפני הטיסה (כ-40$). נדרש דרכון ביומטרי.") },
+    },
+    il: {
+      checked: CHECKED, level: "secondary",
+      auth: p("ESTA electronic travel authorisation, valid 2 years or until the passport expires", "تصريح السفر الإلكتروني ESTA، صالح لسنتين أو حتى انتهاء الجواز", "אישור נסיעה אלקטרוני ESTA, בתוקף לשנתיים או עד שתוקף הדרכון פג"),
+      stay: p("Up to 90 days per visit (tourism or business only)", "حتى 90 يوماً في كل زيارة (سياحة أو أعمال فقط)", "עד 90 יום בכל ביקור (תיירות או עסקים בלבד)"),
+      passport: p("Biometric e-passport, valid for the whole stay.", "جواز سفر بيومتري إلكتروني صالح طوال الإقامة.", "דרכון ביומטרי, בתוקף לכל תקופת השהייה."),
+      docs: [DOC_PASSPORT, p("Approved ESTA", "تصريح ESTA موافق عليه", "ESTA מאושר"), DOC_RETURN, DOC_HOTEL],
+      processing: p("Usually decided quickly, but allow up to 72 hours: apply at least 3 days before the flight.", "يصدر القرار عادةً بسرعة، لكن قد يستغرق حتى 72 ساعة: قدّم الطلب قبل الرحلة بثلاثة أيام على الأقل.", "בדרך כלל ההחלטה מהירה, אך היא עשויה לקחת עד 72 שעות: הגישו לפחות 3 ימים לפני הטיסה."),
+      fee: "$40",
+      restrictions: [
+        p("No work or study on an ESTA.", "لا عمل ولا دراسة بتصريح ESTA.", "אסור לעבוד או ללמוד עם ESTA."),
+        p("If you have visited countries such as Iran, Iraq, Syria, Yemen, Sudan, Libya, Somalia, North Korea or Cuba in recent years, or hold some of their nationalities, you may need a full B-1/B-2 visa instead.", "إذا زرت دولاً مثل إيران أو العراق أو سوريا أو اليمن أو السودان أو ليبيا أو الصومال أو كوريا الشمالية أو كوبا في السنوات الأخيرة، أو تحمل بعض جنسياتها، فقد تحتاج تأشيرة B-1/B-2 كاملة.", "מי שביקר בשנים האחרונות במדינות כמו איראן, עיראק, סוריה, תימן, סודאן, לוב, סומליה, צפון קוריאה או קובה, או מחזיק באזרחות של חלקן, עשוי להזדקק לוויזת B-1/B-2 מלאה."),
+        p("A refused ESTA means applying for a visa at the US embassy.", "رفض ESTA يعني التقدم بطلب تأشيرة في السفارة الأمريكية.", "סירוב ל-ESTA פירושו הגשת בקשה לוויזה בשגרירות ארה״ב."),
+      ],
+      sources: [{ l: "esta.cbp.dhs.gov", href: "https://esta.cbp.dhs.gov/" }, { l: "travel.state.gov · VWP", href: "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visa-waiver-program.html" }],
+    },
+  },
+  jewish: {
+    cities: [{
+      k: "newyork", r: "north-america", country: "us", form: "New York, USA",
+      n: NYC, c: p("United States", "الولايات المتحدة", "ארצות הברית"),
+      q: p("The largest Jewish community of any city outside Israel: the historic Lower East Side, and Brooklyn's Crown Heights, Borough Park and Williamsburg.", "أكبر جالية يهودية في مدينة خارج إسرائيل: الحي التاريخي لوار إيست سايد، وأحياء كراون هايتس وبورو بارك وويليامزبرغ في بروكلين.", "הקהילה היהודית הגדולה ביותר בעיר כלשהי מחוץ לישראל: הלואר איסט סייד ההיסטורי, ובברוקלין קראון הייטס, בורו פארק וויליאמסבורג."),
+      sites: [
+        { n: p("Museum at Eldridge Street", "المتحف في شارع إلدريدج", "המוזיאון ברחוב אלדרידג׳"), d: p("Restored 1887 synagogue, the first great synagogue built by Eastern European Jews in America", "كنيس من عام 1887 بعد ترميمه، أول كنيس كبير بناه يهود أوروبا الشرقية في أمريكا", "בית כנסת משנת 1887 ששוחזר, בית הכנסת הגדול הראשון שבנו יהודי מזרח אירופה באמריקה"), href: "https://www.eldridgestreet.org/" },
+        { n: p("Museum of Jewish Heritage", "متحف التراث اليهودي", "המוזיאון למורשת יהודית"), d: p("A living memorial to the Holocaust, in Battery Park facing the Statue of Liberty", "نصب حي لذكرى المحرقة في باتري بارك مقابل تمثال الحرية", "אנדרטה חיה לשואה, בבאטרי פארק מול פסל החירות"), href: "https://mjhnyc.org/" },
+        { n: p("Tenement Museum", "متحف التينمنت", "מוזיאון הטנמנט"), d: p("Guided tours of immigrant family apartments on the Lower East Side", "جولات مرشدة في شقق عائلات المهاجرين في لوار إيست سايد", "סיורים מודרכים בדירות של משפחות מהגרים בלואר איסט סייד"), href: "https://www.tenement.org/" },
+        { n: p("770 Eastern Parkway, Crown Heights", "770 إيسترن باركواي، كراون هايتس", "770 איסטרן פארקוויי, קראון הייטס"), d: p("World headquarters of the Chabad movement in Brooklyn", "المقر العالمي لحركة حاباد في بروكلين", "המטה העולמי של תנועת חב״ד בברוקלין") },
+        { n: p("United States Holocaust Memorial Museum", "متحف ذكرى المحرقة في الولايات المتحدة", "המוזיאון האמריקאי לזכר השואה"), d: p("In Washington, D.C., about 3.5 hours by train", "في واشنطن العاصمة، نحو 3.5 ساعات بالقطار", "בוושינגטון, כ-3.5 שעות ברכבת"), href: "https://www.ushmm.org/" },
+      ],
+      kosher: p("Hundreds of supervised kosher restaurants, bakeries and supermarkets, especially in Midtown, the Upper West Side and Brooklyn.", "مئات المطاعم والمخابز والمتاجر الكوشير الخاضعة للإشراف، خصوصاً في ميدتاون وأبر ويست سايد وبروكلين.", "מאות מסעדות, מאפיות וסופרמרקטים בהשגחה, בעיקר במידטאון, באפר ווסט סייד ובברוקלין."),
+      shabbat: p("Hundreds of synagogues of every stream; Chabad houses across Manhattan host Shabbat meals.", "مئات الكُنُس من كل التيارات؛ وبيوت حاباد في أنحاء مانهاتن تستضيف وجبات السبت.", "מאות בתי כנסת מכל הזרמים; בתי חב״ד ברחבי מנהטן מארחים לסעודות שבת."),
+      stay: p("Stay on the Upper West Side or the Upper East Side to walk to synagogues and kosher food.", "أقيموا في أبر ويست سايد أو أبر إيست سايد لتمشوا إلى الكُنُس والطعام الكوشير.", "לינה באפר ווסט סייד או באפר איסט סייד מאפשרת ללכת ברגל לבתי כנסת ולאוכל כשר."),
+      itinerary: [
+        p("Day 1: Lower East Side, Eldridge Street and the Tenement Museum", "اليوم 1: لوار إيست سايد وشارع إلدريدج ومتحف التينمنت", "יום 1: הלואר איסט סייד, רחוב אלדרידג׳ ומוזיאון הטנמנט"),
+        p("Day 2: Museum of Jewish Heritage and Ellis Island", "اليوم 2: متحف التراث اليهودي وجزيرة إليس", "יום 2: המוזיאון למורשת יהודית ואליס איילנד"),
+        p("Day 3: Crown Heights and 770, kosher lunch in Brooklyn", "اليوم 3: كراون هايتس و770 وغداء كوشير في بروكلين", "יום 3: קראון הייטס ו-770, ארוחת צהריים כשרה בברוקלין"),
+      ],
+      tip: p("Many kosher restaurants close on Friday afternoon and reopen after Shabbat.", "تُغلق مطاعم كوشير كثيرة ظهر الجمعة وتفتح بعد انتهاء السبت.", "מסעדות כשרות רבות נסגרות ביום שישי אחר הצהריים ונפתחות במוצאי שבת."),
+      links: [{ l: "Eldridge Street", href: "https://www.eldridgestreet.org/" }, { l: "Museum of Jewish Heritage", href: "https://mjhnyc.org/" }, { l: "OU Kosher", href: "https://oukosher.org/" }, CHABAD],
+      checked: CHECKED,
+    }],
+    places: {
+      newyork: { img: "jw/newyork", cap: "Eldridge Street Synagogue", lat: 40.7147, lon: -73.9937,
+        where: p("The Lower East Side, south of Houston Street, was the first home of Jewish immigrants; today most of the community lives in Brooklyn, Queens and the Upper West Side.", "حي لوار إيست سايد جنوب شارع هيوستن كان أول موطن للمهاجرين اليهود؛ واليوم تعيش معظم الجالية في بروكلين وكوينز وأبر ويست سايد.", "הלואר איסט סייד, דרומית לרחוב יוסטון, היה הבית הראשון של המהגרים היהודים; כיום רוב הקהילה גרה בברוקלין, בקווינס ובאפר ווסט סייד."),
+        go: p("Subway F to East Broadway or B/D to Grand Street, then a short walk.", "المترو F إلى إيست برودواي أو B/D إلى غراند ستريت، ثم مشي قصير.", "רכבת תחתית F לאיסט ברודוויי או B/D לגרנד סטריט, ואז הליכה קצרה."),
+        food: [
+          { n: "OU Kosher", d: p("Official directory of certified restaurants across New York", "الدليل الرسمي للمطاعم المعتمدة في نيويورك", "המדריך הרשמי למסעדות בהשגחה בניו יורק"), area: "oukosher.org", tag: "dir", href: "https://oukosher.org/" },
+          { n: "Upper West Side & Midtown", d: p("Dense cluster of kosher restaurants and cafés", "تجمع كثيف من المطاعم والمقاهي الكوشير", "ריכוז גדול של מסעדות ובתי קפה כשרים"), area: "Manhattan", tag: "k" },
+          { n: "Chabad Shabbat meals", d: p("Shabbat hospitality at Chabad houses, book ahead", "ضيافة السبت في بيوت حاباد، بالحجز المسبق", "אירוח שבת בבתי חב״ד, בהרשמה מראש"), area: "Manhattan & Brooklyn", tag: "order", href: "https://www.chabad.org/" },
+        ] },
+    },
+  },
+  search: {
+    airports: [
+      { code: "JFK", city: NYC, name: p("John F. Kennedy International", "مطار جون إف كينيدي الدولي", "נמל התעופה ג׳ון פ. קנדי") },
+      { code: "EWR", city: NYC, name: p("Newark Liberty International", "مطار نيوارك ليبرتي الدولي", "נמל התעופה ניוארק") },
+      { code: "LAX", city: p("Los Angeles", "لوس أنجلوس", "לוס אנג׳לס"), name: p("Los Angeles International", "مطار لوس أنجلوس الدولي", "נמל התעופה לוס אנג׳לס") },
+      { code: "MIA", city: p("Miami", "ميامي", "מיאמי"), name: p("Miami International", "مطار ميامي الدولي", "נמל התעופה מיאמי") },
+      { code: "MCO", city: p("Orlando", "أورلاندو", "אורלנדו"), name: p("Orlando International", "مطار أورلاندو الدولي", "נמל התעופה אורלנדו") },
+      { code: "LAS", city: p("Las Vegas", "لاس فيغاس", "לאס וגאס"), name: p("Harry Reid International", "مطار هاري ريد الدولي", "נמל התעופה הארי ריד") },
+      { code: "SFO", city: p("San Francisco", "سان فرانسيسكو", "סן פרנסיסקו"), name: p("San Francisco International", "مطار سان فرانسيسكو الدولي", "נמל התעופה סן פרנסיסקו") },
+      { code: "FLL", city: p("Fort Lauderdale", "فورت لودرديل", "פורט לודרדייל"), name: p("Fort Lauderdale–Hollywood International", "مطار فورت لودرديل هوليوود الدولي", "נמל התעופה פורט לודרדייל") },
+    ],
+    cities: [p("Manhattan", "مانهاتن", "מנהטן"), p("Brooklyn", "بروكلين", "ברוקלין"), p("Washington, D.C.", "واشنطن العاصمة", "וושינגטון הבירה"), p("San Francisco", "سان فرانسيسكو", "סן פרנסיסקו")],
+  },
+};

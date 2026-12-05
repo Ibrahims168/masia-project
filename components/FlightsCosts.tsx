@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { useState } from "react";
 import { Plane, Utensils, Car, BedDouble } from "lucide-react";
 import { t, type Lang } from "@/lib/i18n";
@@ -98,7 +98,7 @@ export function FlightsCosts() {
                 <tr key={d.k} className="border-b border-sand-200 transition last:border-0 hover:bg-sand-50/70">
                   <td className="px-4 py-3">
                     <span className="flex items-center gap-3">
-                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl"><Image src={`/img/${d.img}.jpg`} alt="" fill sizes="40px" className="object-cover" /></span>
+                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl"><Photo img={d.img} alt="" fill sizes="40px" className="object-cover" /></span>
                       <span className="font-extrabold">{d.n[lang]}</span>
                     </span>
                   </td>
@@ -126,7 +126,7 @@ export function FlightsCosts() {
           return (
             <div key={d.k} className="rounded-2xl border border-sand-300 bg-white p-3.5 shadow-soft">
               <div className="flex items-center gap-3">
-                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl"><Image src={`/img/${d.img}.jpg`} alt="" fill sizes="44px" className="object-cover" /></span>
+                <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-xl"><Photo img={d.img} alt="" fill sizes="44px" className="object-cover" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="font-extrabold">{d.n[lang]}</p>
                   <p className="truncate text-[12px] text-ink-soft" dir="ltr" style={{ textAlign: lang === "en" ? "left" : "right" }}>{x.airlines.join(" · ")}</p>

@@ -1,57 +1,32 @@
 "use client";
-import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, Sparkles, Check, CalendarClock, Info, Plus, Pencil } from "lucide-react";
 import { t, p } from "@/lib/i18n";
 import { goToContact } from "@/lib/plan";
 import { useLang } from "@/lib/lang";
 import { STYLE, Flag, ruleFor, savePassport, PASSPORT_KEY } from "@/components/visa-shared";
-
-// Quiz destination → visa-check destination
-const VISA_OF: Record<string, string> = { bangkok: "thailand", phuket: "thailand", krabi: "thailand", samui: "thailand", phangan: "thailand", japan: "japan", vietnam: "vietnam", maldives: "maldives",
-  paris: "schengen", rome: "schengen", prague: "schengen", amsterdam: "schengen", swiss: "schengen", santorini: "schengen",
-  athens: "schengen", mykonos: "schengen", crete: "schengen", rhodes: "schengen", budapest: "schengen", cyprus: "cyprus" };
+import { DESTINATIONS, destByKey, visaFor, type Destination } from "@/lib/destinations";
 
 type Season = keyof typeof t.season;
 
-// How well each destination suits each answer (0–3). Order matches t.quizWho / quizVibe / quizLen / quizStay.
-// minBudget = lowest t.budgets index that comfortably covers it. season = planner key for month ratings.
-const FIT: Record<string, { who: number[]; vibe: number[]; len: number[]; stay: number[]; minBudget: number; season: string }> = {
-  //            couple honey family friends solo group | beach city culture nature luxury night
-  bangkok:  { who: [1, 0, 3, 3, 3, 3], vibe: [0, 3, 3, 1, 2, 3], len: [3, 2, 1, 1], stay: [3, 3, 3, 1], minBudget: 0, season: "thailand" },
-  phuket:   { who: [2, 2, 3, 3, 2, 3], vibe: [3, 1, 1, 2, 2, 3], len: [2, 3, 2, 2], stay: [2, 3, 3, 3], minBudget: 0, season: "thailand" },
-  krabi:    { who: [3, 3, 2, 2, 2, 2], vibe: [3, 0, 1, 3, 2, 1], len: [2, 3, 2, 1], stay: [2, 3, 3, 3], minBudget: 0, season: "thailand" },
-  samui:    { who: [3, 3, 3, 1, 1, 2], vibe: [3, 0, 1, 2, 3, 1], len: [2, 3, 3, 2], stay: [1, 2, 3, 3], minBudget: 1, season: "gulf" },
-  phangan:  { who: [1, 1, 0, 3, 3, 3], vibe: [3, 0, 0, 3, 1, 3], len: [2, 3, 3, 2], stay: [3, 3, 2, 2], minBudget: 0, season: "gulf" },
-  japan:    { who: [2, 2, 3, 2, 3, 2], vibe: [0, 3, 3, 2, 2, 2], len: [1, 2, 3, 3], stay: [2, 3, 3, 1], minBudget: 1, season: "japan" },
-  vietnam:  { who: [2, 2, 2, 3, 3, 3], vibe: [2, 3, 3, 3, 1, 2], len: [1, 2, 3, 3], stay: [3, 3, 3, 2], minBudget: 0, season: "vietnam" },
-  maldives: { who: [3, 3, 1, 1, 1, 1], vibe: [3, 0, 0, 1, 3, 0], len: [3, 3, 2, 1], stay: [0, 1, 3, 3], minBudget: 2, season: "maldives" },
-  paris:     { who: [3, 3, 2, 2, 2, 2], vibe: [0, 3, 3, 0, 3, 3], len: [3, 3, 2, 1], stay: [2, 3, 3, 1], minBudget: 1, season: "france" },
-  rome:      { who: [3, 2, 3, 2, 2, 3], vibe: [0, 3, 3, 0, 2, 2], len: [3, 3, 2, 1], stay: [2, 3, 3, 1], minBudget: 1, season: "italy" },
-  prague:    { who: [2, 1, 2, 3, 3, 3], vibe: [0, 3, 3, 1, 1, 3], len: [3, 2, 1, 1], stay: [3, 3, 2, 0], minBudget: 0, season: "czechia" },
-  amsterdam: { who: [2, 1, 2, 3, 3, 2], vibe: [0, 3, 2, 1, 1, 3], len: [3, 2, 1, 1], stay: [3, 3, 2, 0], minBudget: 1, season: "netherlands" },
-  swiss:     { who: [3, 3, 3, 2, 2, 2], vibe: [0, 1, 1, 3, 3, 0], len: [1, 3, 3, 2], stay: [1, 2, 3, 2], minBudget: 2, season: "switzerland" },
-  santorini: { who: [3, 3, 1, 2, 1, 1], vibe: [3, 0, 1, 1, 3, 1], len: [3, 3, 1, 1], stay: [1, 3, 3, 3], minBudget: 2, season: "greece" },
-  athens:    { who: [2, 1, 3, 3, 3, 3], vibe: [1, 3, 3, 0, 1, 2], len: [3, 2, 1, 0], stay: [3, 3, 2, 0], minBudget: 0, season: "greece" },
-  mykonos:   { who: [2, 2, 0, 3, 2, 3], vibe: [3, 1, 0, 0, 3, 3], len: [3, 3, 1, 0], stay: [1, 3, 3, 3], minBudget: 2, season: "greece" },
-  crete:     { who: [2, 2, 3, 2, 2, 3], vibe: [3, 0, 2, 3, 2, 1], len: [2, 3, 3, 1], stay: [2, 3, 3, 3], minBudget: 1, season: "greece" },
-  rhodes:    { who: [3, 2, 3, 2, 2, 3], vibe: [3, 1, 3, 1, 2, 2], len: [3, 3, 1, 0], stay: [2, 3, 3, 2], minBudget: 1, season: "greece" },
-  cyprus:    { who: [2, 1, 3, 3, 2, 3], vibe: [3, 1, 1, 1, 2, 3], len: [3, 3, 1, 0], stay: [3, 3, 3, 2], minBudget: 0, season: "cyprus" },
-  budapest:  { who: [2, 1, 2, 3, 3, 3], vibe: [0, 3, 3, 0, 2, 3], len: [3, 2, 1, 0], stay: [3, 3, 2, 0], minBudget: 0, season: "hungary" },
-};
-const seasonOf = (k: string, m: number): Season =>
-  (t.planner.find((p) => p.k === FIT[k].season)?.seasons[m] ?? "g") as Season;
+// Destinations, fit scores (0–3 per answer) and month ratings all come from the shared registry
+// (lib/destinations). Places with an active travel warning (recommend: false) are never suggested.
+const POOL = DESTINATIONS.filter((d) => d.fit && d.recommend !== false);
+// The quiz asks Asia / Europe / either: the Caucasus and Central Asia count as Asia; other regions only under "either".
+const quizRegion = (d: Destination) => (d.r === "caucasus" ? "asia" : d.r);
+const seasonOf = (d: Destination, m: number): Season => (d.seasons?.[m] ?? "g") as Season;
 
 type Ans = { who: number; region: number; vibes: number[]; len: number; stay: number; budget: number; month: number; pp: number };
 
 // Works on a partly answered quiz too (unanswered = neutral), which powers the live match % on the result card.
 function rank(a: Partial<Ans>) {
   const region = a.region != null ? t.quizRegion[a.region].k : "";
-  return t.dest
-    .filter((d) => !region || d.r === region)
+  return POOL
+    .filter((d) => !region || quizRegion(d) === region)
     .map((d) => {
-      const f = FIT[d.k];
-      const s: Season = a.month == null || a.month < 0 ? "b" : seasonOf(d.k, a.month);
+      const f = d.fit!;
+      const s: Season = a.month == null || a.month < 0 ? "b" : seasonOf(d, a.month);
       const vibes = a.vibes ?? [];
       const vibe = vibes.length ? vibes.reduce((n, v) => n + f.vibe[v], 0) / vibes.length : 2;
       let score = (a.who != null ? f.who[a.who] : 2) + vibe * 2 + (a.len != null ? f.len[a.len] : 2) + (a.stay != null ? f.stay[a.stay] : 2);
@@ -182,7 +157,7 @@ export function Quiz() {
   const leader = results[0];
   const pct = useCountUp(done ? top.pct : leader.pct);
   const combo = done && top ? comboFor(top.d.k, full) : null;
-  const destBy = (k: string) => t.dest.find((d) => d.k === k)!;
+  const destBy = (k: string) => destByKey(k)!;
 
   // Keyboard: 1–9 picks an option, Enter continues, Backspace goes back.
   // Only while the quiz is on screen and the visitor isn't typing in a field.
@@ -241,7 +216,7 @@ export function Quiz() {
       dates: full.month < 0 ? t.quizFlexible[lang] : t.monthL[full.month][lang],
       passport: t.passports[full.pp].n[lang],
     };
-    window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { msg: `${t.quizH[lang]}: ${parts.join(" · ")} → ${where}`, dest: combo ? "More than one" : top.d.form, trip } }));
+    window.dispatchEvent(new CustomEvent("tv-prefill", { detail: { from: "quiz", msg: `${t.quizH[lang]}: ${parts.join(" · ")} → ${where}`, dest: combo ? "More than one" : top.d.form, trip } }));
     goToContact();
   }
 
@@ -314,7 +289,7 @@ export function Quiz() {
         <div className={`relative grid gap-1.5 ${compact ? "mt-2 lg:mt-4" : "mt-4"}`} style={{ gridTemplateColumns: `repeat(${STEPS}, minmax(0,1fr))` }}>
           {Array.from({ length: STEPS }, (_, i) => (
             <button key={i} type="button" disabled={i >= step} onClick={() => setStep(i)} aria-label={`${t.quizStep[lang]} ${i + 1}`}
-              className="group/seg py-2 disabled:cursor-default">
+              className="group/seg -my-0.5 py-2.5 disabled:cursor-default">
               <span className="block h-1 overflow-hidden rounded-full bg-white/10"><span className={`block h-full rounded-full bg-gradient-to-r from-[#F3E6C9] to-[#D7B576] shadow-[0_0_10px_rgba(215,181,118,.8)] transition-all duration-500 ${i < step || done ? "w-full" : "w-0"}`} /></span>
             </button>
           ))}
@@ -364,11 +339,11 @@ export function Quiz() {
             // phones: Asia | Europe as two big cards, "Surprise me" as a wide banner under them; sm+: three columns
             <div className="grid grid-cols-2 gap-2.5 sm:h-72 sm:grid-cols-3 sm:gap-3 lg:h-56">
               {t.quizRegion.map((o, i) => {
-                const list = t.dest.filter((d) => !o.k || d.r === o.k);
+                const list = POOL.filter((d) => !o.k || quizRegion(d) === o.k);
                 // hand-picked, instantly recognisable shots that work in a tall, narrow card (img + focal point)
-                const pics = o.k === "asia" ? [{ img: "krabi", pos: "60% 50%" }]
-                  : o.k === "europe" ? [{ img: "eu/santorini", pos: "50% 45%" }]
-                  : [{ img: "japan", pos: "45% 40%" }, { img: "eu/rome", pos: "50% 50%" }];
+                const pics = o.k === "asia" ? [{ img: "quiz/asia", pos: "50% 50%" }]
+                  : o.k === "europe" ? [{ img: "quiz/europe", pos: "50% 50%" }]
+                  : [{ img: "quiz/kyoto", pos: "50% 55%" }, { img: "quiz/venice", pos: "50% 50%" }];
                 const on = ans.region === i;
                 return (
                   <button key={i} type="button" onClick={() => set("region", i)} aria-pressed={on}
@@ -376,7 +351,7 @@ export function Quiz() {
                     <span className="absolute inset-0 flex">
                       {pics.map((d) => (
                         <span key={d.img} className="relative h-full flex-1 overflow-hidden">
-                          <Image src={`/img/${d.img}.jpg`} alt="" fill sizes="(max-width:640px) 34vw, 360px" style={{ objectPosition: d.pos }} className="object-cover transition duration-700 group-hover:scale-105" />
+                          <Photo img={d.img} alt="" fill sizes="(max-width:640px) 34vw, 360px" style={{ objectPosition: d.pos }} className="object-cover transition duration-700 group-hover:scale-105" />
                         </span>
                       ))}
                     </span>
@@ -477,7 +452,7 @@ export function Quiz() {
                   </p>
                 )}
                 <div key={top.d.k} className="fade-in relative min-h-[230px] flex-1 overflow-hidden rounded-2xl lg:min-h-[300px] lg:rounded-3xl">
-                  <Image src={`/img/${top.d.img}.jpg`} alt={top.d.n[lang]} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
+                  <Photo img={top.d.img} alt={top.d.n[lang]} fill sizes="(max-width:1024px) 100vw, 50vw" className="object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
                   <span className="pop-in absolute end-3 top-3 rounded-full bg-[#D7B576] px-3 py-1 text-xs font-extrabold lg:end-4 lg:top-4 lg:px-3.5 lg:py-1.5 lg:text-sm text-ink shadow-soft"><span className="tabular-nums">{pct}%</span> {t.quizMatch[lang]}</span>
                   <div className="absolute inset-x-0 bottom-0 p-4 lg:p-6">
@@ -490,7 +465,7 @@ export function Quiz() {
                     <div className="flex shrink-0 items-center">
                       {combo.map((k, i) => (
                         <span key={k} className={`relative h-11 w-11 overflow-hidden rounded-full ring-2 ring-[#0B1A3D] ${i ? "-ms-3" : ""}`}>
-                          <Image src={`/img/${destBy(k).img}.jpg`} alt="" fill sizes="44px" className="object-cover" />
+                          <Photo img={destBy(k).img} alt="" fill sizes="44px" className="object-cover" />
                         </span>
                       ))}
                     </div>
@@ -520,7 +495,7 @@ export function Quiz() {
                 </ul>
 
                 {(() => {
-                  const vd = t.visaDest.find((v) => v.k === VISA_OF[top.d.k]);
+                  const vd = visaFor(top.d);
                   if (!vd) return null;
                   const pk = t.passports[full.pp];
                   const r = ruleFor(vd, pk.k);
@@ -544,7 +519,7 @@ export function Quiz() {
                   {results.slice(0, 3).map((r, i) => ({ r, i })).filter(({ i }) => i !== Math.min(pick, 2)).map(({ r, i }) => (
                     <button key={r.d.k} type="button" onClick={() => setPick(i)}
                       className="group flex items-center gap-2.5 rounded-2xl bg-white/[.07] p-2 text-start lg:gap-3 lg:p-2.5 ring-1 ring-white/10 transition hover:-translate-y-0.5 hover:bg-white/[.12] hover:ring-[#D7B576]/50">
-                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl lg:h-12 lg:w-12"><Image src={`/img/${r.d.img}.jpg`} alt="" fill sizes="48px" className="object-cover" /></span>
+                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl lg:h-12 lg:w-12"><Photo img={r.d.img} alt="" fill sizes="48px" className="object-cover" /></span>
                       <div className="min-w-0">
                         <p className="truncate font-bold">{r.d.n[lang]}</p>
                         <p className="whitespace-nowrap text-xs text-[#D7B576]">{r.pct}% {t.quizMatch[lang]}</p>

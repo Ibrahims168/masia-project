@@ -9,3 +9,6 @@ next-env.d.ts
 # build caches
 *.tsbuildinfo
 .vercel
+
+# test mail captured by tests/smtp-sink.mjs
+tests/.mail/

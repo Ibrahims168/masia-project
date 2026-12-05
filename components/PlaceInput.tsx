@@ -77,7 +77,7 @@ export function PlaceInput({ icon: Icon, label, value, onChange, placeholder, po
             className="mt-0.5 block w-full truncate border-0 bg-transparent p-0 text-[14.5px] font-bold text-ink shadow-none outline-none ring-0 placeholder:font-normal placeholder:text-ink-soft/70 focus:border-0 focus:outline-none focus:ring-0" />
         </span>
         {q && (
-          <button type="button" aria-label="Clear" onMouseDown={(e) => e.preventDefault()}
+          <button type="button" aria-label={t.clear[lang]} onMouseDown={(e) => e.preventDefault()}
             onClick={(e) => { e.preventDefault(); setQ(""); onChange(""); setOpen(true); setActive(0); input.current?.focus(); }}
             className="grid size-5 shrink-0 place-items-center rounded-full bg-ink-soft/60 text-white transition hover:bg-ink-soft">
             <X size={12} strokeWidth={3} />

@@ -7,7 +7,7 @@ export const PHONE = "055-299-1289";
 export const EMAIL = "info@masiaofficials.com";
 // WhatsApp deals group invite link (WhatsApp → group → Invite via link), e.g. "https://chat.whatsapp.com/AbC123...".
 // Until set, the "Join the group" button opens a chat with WHATSAPP asking to be added.
-export const WHATSAPP_GROUP = process.env.NEXT_PUBLIC_WHATSAPP_GROUP || "";
+export const WHATSAPP_GROUP = process.env.NEXT_PUBLIC_WHATSAPP_GROUP || "https://chat.whatsapp.com/CXMoS17dysL4Af6Tug9Xxd";
 // "Book it yourself" section: Travelor affiliate link (keeps our fid so bookings are credited). Empty = section hidden.
 export const TRAVELOR_URL = "https://www.travelor.com/he?fid=86848";
 
@@ -19,13 +19,13 @@ export type PackageItem = { id: string; img: string; nights: number; deal?: Deal
 // Special deals (mainly Greece & Europe), one audience per deal. Set SHOW_DEALS = false to go back to the regular packages list.
 export const SHOW_DEALS = true;
 const DEAL_PACKAGES: PackageItem[] = [
-  { id: "dAthens", img: "eu/athens", nights: 4, deal: "friends" },
-  { id: "dSantorini", img: "eu/santorini", nights: 5, deal: "honeymoon" },
-  { id: "dRome", img: "eu/rome", nights: 4, deal: "couples" },
-  { id: "dThessaloniki", img: "eu/thessaloniki", nights: 4, deal: "solo" },
-  { id: "dCyprus", img: "eu/cyprus", nights: 5, deal: "family" },
-  { id: "dCrete", img: "eu/crete", nights: 6, deal: "golden" },
-  { id: "dBudapest", img: "eu/budapest", nights: 4, deal: "groups" },
+  { id: "dAthens", img: "pk/athens", nights: 4, deal: "friends" },
+  { id: "dSantorini", img: "pk/santorini", nights: 5, deal: "honeymoon" },
+  { id: "dRome", img: "pk/rome", nights: 4, deal: "couples" },
+  { id: "dThessaloniki", img: "pk/thessaloniki", nights: 4, deal: "solo" },
+  { id: "dCyprus", img: "pk/cyprus", nights: 5, deal: "family" },
+  { id: "dCrete", img: "pk/crete", nights: 6, deal: "golden" },
+  { id: "dBudapest", img: "pk/budapest", nights: 4, deal: "groups" },
 ];
 const YEAR_ROUND_PACKAGES: PackageItem[] = [
   { id: "europe", img: "eu/rome", nights: 7 },

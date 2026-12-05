@@ -1,7 +1,9 @@
+import type { Metadata } from "next";
 import { Top, PartnersStrip, Packages } from "@/components/Top";
 import { Quiz } from "@/components/Quiz";
 import { WhyMasia } from "@/components/WhyMasia";
-import { Destinations, Services, Faq, Contact, Footer } from "@/components/Sections";
+import { Services, Faq, Contact, Footer } from "@/components/Sections";
+import { Destinations } from "@/components/Destinations";
 import { Newsletter } from "@/components/Newsletter";
 import { Reveal } from "@/components/Reveal";
 import { PauseOffscreen } from "@/components/PauseOffscreen";
@@ -19,6 +21,9 @@ import { InstaFeed } from "@/components/InstaFeed";
 import { WhatsAppDeals } from "@/components/WhatsAppDeals";
 import { SelfBook } from "@/components/SelfBook";
 import { SITE_URL, SOCIAL } from "@/lib/config";
+import { DESTINATIONS, countryOf } from "@/lib/destinations";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 // Tells search engines this is a travel agency (name, logo, area, social profile).
 const jsonLd = {
@@ -29,8 +34,8 @@ const jsonLd = {
   url: SITE_URL,
   logo: `${SITE_URL}/brand/masia-logo.jpg`,
   image: `${SITE_URL}/img/hero-phiphi-poster.jpg`,
-  description: "Certified travel agency for Asia and Europe: flights, hotels, transfers, tours, honeymoons and kosher / Jewish-heritage trips in one plan.",
-  areaServed: ["Thailand", "Japan", "Maldives", "Indonesia", "Sri Lanka", "Vietnam", "Singapore", "France", "Italy", "Czechia", "Netherlands", "Switzerland", "Greece"],
+  description: "Certified travel agency for Asia, Europe, the Caucasus, North America and Morocco: flights, hotels, transfers, tours, honeymoons and kosher / Jewish-heritage trips in one plan.",
+  areaServed: [...new Set(["Indonesia", "Sri Lanka", "Singapore", ...DESTINATIONS.filter((d) => d.recommend !== false).map((d) => countryOf(d).en)])],
   sameAs: Object.values(SOCIAL).filter(Boolean),
   telephone: `+${WHATSAPP}`,
   email: EMAIL,
@@ -71,8 +76,9 @@ export default function Home() {
       <BackToTop />
       <FloatingWhatsApp />
       <AnchorScroll />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      {/* "<" escaped so no text in the data can ever close the <script> tag */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, "\\u003c") }} />
     </main>
   );
 }

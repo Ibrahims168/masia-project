@@ -2,13 +2,8 @@
 // A package that spans several countries lists them all.
 import { p } from "@/lib/i18n";
 
-export const DEST_FLAGS: Record<string, string[]> = {
-  bangkok: ["th"], phuket: ["th"], krabi: ["th"], samui: ["th"], phangan: ["th"],
-  japan: ["jp"], vietnam: ["vn"], maldives: ["mv"],
-  paris: ["fr"], rome: ["it"], prague: ["cz"], amsterdam: ["nl"], swiss: ["ch"],
-  santorini: ["gr"], athens: ["gr"], mykonos: ["gr"], crete: ["gr"], rhodes: ["gr"],
-  cyprus: ["cy"], budapest: ["hu"],
-};
+// Destination flags come from the shared registry (lib/destinations).
+export { DEST_FLAGS } from "@/lib/destinations";
 
 const greece = p("Greece", "اليونان", "יוון");
 const italy = p("Italy", "إيطاليا", "איטליה");

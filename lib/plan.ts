@@ -3,6 +3,20 @@
 // language, e.g. "פריז, צרפת"), the form's destination field is filled in for them.
 // Plain links can simply use href="#plan-search"; the form highlights itself either way.
 export const PLAN_EVENT = "tv-plan";
+/**
+ * Below-the-fold sections skip rendering until needed (content-visibility in app/globals.css), so until they have
+ * been shown their height is only an estimate. Call this before measuring a position to jump to: it renders every
+ * section once (the browser then remembers the real sizes), so the scroll lands exactly. Runs at most once.
+ */
+export function measureReady() {
+  const html = document.documentElement;
+  if (html.dataset.cvMeasured) return;
+  html.classList.add("cv-measure");
+  void document.body.offsetHeight; // force the layout with real sizes
+  html.classList.remove("cv-measure");
+  html.dataset.cvMeasured = "1";
+}
+
 export const planTrip = (dest?: string) => window.dispatchEvent(new CustomEvent(PLAN_EVENT, { detail: { dest } }));
 
 // Scroll to the contact form so the card starts just under the fixed header (same landing as the menu links in
@@ -10,6 +24,7 @@ export const planTrip = (dest?: string) => window.dispatchEvent(new CustomEvent(
 export function goToContact() {
   const sec = document.getElementById("contact");
   if (!sec) return;
+  measureReady();
   const card = (sec.firstElementChild as HTMLElement | null) ?? sec;
   // page position without transforms (reveal animations start the card slightly lower)
   let top = 0;
@@ -18,3 +33,29 @@ export function goToContact() {
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   scrollTo({ top: Math.max(0, top - HEADER - 12), behavior: reduce ? "auto" : "smooth" });
 }
+
+// Cross-section links: the destination guide opens the visa check / Jewish travel at the right country, and those
+// sections open the destination guide. Each section listens for its event; the page scrolls to it.
+export const GUIDE_EVENT = "tv-guide-open";
+export const VISA_EVENT = "tv-visa-open";
+export const JEWISH_EVENT = "tv-jewish-open";
+
+export function goToSection(id: string) {
+  const sec = document.getElementById(id);
+  if (!sec) return;
+  measureReady();
+  let top = 0;
+  for (let n: HTMLElement | null = sec; n; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  scrollTo({ top: Math.max(0, top - 60), behavior: reduce ? "auto" : "smooth" });
+}
+const open = (ev: string, id: string, k: string) => {
+  window.dispatchEvent(new CustomEvent(ev, { detail: { k } }));
+  if (id) setTimeout(() => goToSection(id), 30);
+};
+/** Open the destination guide pop-up for destination key k. */
+export const openGuide = (k: string) => open(GUIDE_EVENT, "", k);
+/** Scroll to the visa check with visa entry k selected. */
+export const openVisa = (k: string) => open(VISA_EVENT, "visa", k);
+/** Scroll to Jewish travel with city k open. */
+export const openJewish = (k: string) => open(JEWISH_EVENT, "jewish", k);

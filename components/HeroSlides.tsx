@@ -1,5 +1,5 @@
 "use client";
-import Image from "next/image";
+import { ArtPhoto } from "@/components/Photo";
 import { useEffect, useState } from "react";
 import { MapPin } from "lucide-react";
 import { t } from "@/lib/i18n";
@@ -26,9 +26,20 @@ export function useHeroSlides() {
 
 // Only the current, outgoing and next slides are mounted: fewer big images on the page,
 // and the next one is already loaded (eager) before it fades in, so nothing stutters.
+// The next slide joins only after the page has loaded, so on a first visit the first photo (the LCP image)
+// does not share the phone's bandwidth with a second full-screen photo. A slide lasts 6.5 s, plenty to fetch it.
 export function HeroBackdrop({ cur, prev }: { cur: number; prev: number }) {
   const n = t.heroSlides.length;
-  const next = (cur + 1) % n;
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    const go = () => window.setTimeout(() => setLoaded(true), 300);
+    if (document.readyState === "complete") { const id = go(); return () => clearTimeout(id); }
+    let id = 0;
+    const on = () => { id = go(); };
+    window.addEventListener("load", on, { once: true });
+    return () => { window.removeEventListener("load", on); clearTimeout(id); };
+  }, []);
+  const next = loaded || cur !== 0 ? (cur + 1) % n : -1;
   return (
     <div className="absolute inset-0 isolate z-0 bg-[#0B1A3D]" aria-hidden>
       {t.heroSlides.map((s, i) => {
@@ -37,13 +48,14 @@ export function HeroBackdrop({ cur, prev }: { cur: number; prev: number }) {
         return (
           <div key={s.img}
             className={`absolute inset-0 transition-opacity duration-[1400ms] ease-in-out ${on ? "z-[2] opacity-100" : leaving ? "z-[1] opacity-0" : "z-0 opacity-0"}`}>
-            <Image src={`/img/hero/${s.img}.jpg`} alt="" fill priority={i === 0} loading={i === 0 ? undefined : "eager"} quality={75} sizes="100vw"
+            <ArtPhoto img={`hero/${s.img}`} mobile={`hero-m/${s.img}`} alt="" priority={i === 0} loading={i === 0 ? undefined : "eager"} quality={75} sizes="100vw"
               className={`object-cover [backface-visibility:hidden] ${on || leaving ? (i % 2 ? "kenburns-b" : "kenburns-a") : ""}`} />
           </div>
         );
       })}
-      {/* soft dark tint over every photo */}
-      <div className="absolute inset-0 z-[3] bg-black/25" />
+      {/* navy tint over every photo: deeper under the header and behind the bottom controls, light across the middle
+          so the scenery stays bright while the white title, nav and buttons keep their contrast */}
+      <div className="absolute inset-0 z-[3] bg-[linear-gradient(to_bottom,rgba(5,17,39,.55)_0%,rgba(5,17,39,.18)_24%,rgba(5,17,39,.22)_58%,rgba(5,17,39,.62)_100%)]" />
     </div>
   );
 }

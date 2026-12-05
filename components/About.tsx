@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { Photo } from "@/components/Photo";
 import { useState } from "react";
 import { Palmtree, Landmark, ScrollText, Heart, ArrowLeft, ArrowRight, MessageCircle, ShieldCheck, FileCheck2, UserRound, Headset, X, Check, BadgeCheck, CheckCheck } from "lucide-react";
 import { ab } from "@/lib/team";
@@ -40,7 +41,7 @@ export function About() {
           <div aria-hidden className="absolute inset-0 -z-10 hidden translate-x-4 translate-y-4 rounded-[2.75rem] border-2 sm:block border-[#D7B576]/45 rtl:-translate-x-4 sm:translate-x-5 sm:translate-y-5 rtl:sm:-translate-x-5" />
 
           <div className="group relative aspect-[4/3] overflow-hidden rounded-t-[1.75rem] ring-1 ring-black/5 sm:aspect-[4/5] sm:rounded-[2.75rem] sm:shadow-[0_40px_90px_-35px_rgba(5,17,39,.75)] short:aspect-[10/11]">
-            <Image src="/img/travel/solo.jpg" alt="" fill sizes="(max-width:1024px) 90vw, 600px" className="object-cover object-[50%_30%]" />
+            <Photo img="travel/solo" alt="" fill sizes="(max-width:1024px) 90vw, 600px" className="object-cover" />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#051127] via-[#051127]/15 to-[#051127]/20" />
             <div aria-hidden className="absolute inset-0 hidden rounded-[2.75rem] ring-1 ring-inset ring-white/20 sm:block" />
 

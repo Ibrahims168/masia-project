@@ -58,7 +58,7 @@ export const PLACES: Record<string, Place> = {
       { n: "Guefen", d: p("Modern Israeli cuisine by chef Ohad Amzallag", "مطبخ إسرائيلي حديث للشيف أوهاد أمزالاغ", "מטבח ישראלי מודרני של השף אוהד אמזלג"), area: "Le Marais", tag: k },
       { n: "Kavod", d: p("Upscale kosher dining", "مطعم كوشير راقٍ", "מסעדה כשרה יוקרתית"), area: "Near the Champs-Élysées", tag: k },
     ] },
-  krakow: { img: "jw/krakow", cap: "Remuh Synagogue", lat: 50.0531, lon: 19.9486,
+  krakow: { img: "jw/krakow", cap: "Old Synagogue, Szeroka Street", lat: 50.0531, lon: 19.9486,
     where: p("Kazimierz, just south of the Old Town, around Szeroka Street.", "حي كازيمييرز جنوب البلدة القديمة مباشرة، حول شارع شيروكا.", "קז׳ימייז׳, ממש דרומית לעיר העתיקה, סביב רחוב שרוקה."),
     go: p("15–20 minutes' walk from the Main Square, or tram to Miodowa.", "15–20 دقيقة مشياً من الساحة الرئيسية، أو الترام إلى محطة ميودوفا.", "15–20 דקות הליכה מהכיכר המרכזית, או חשמלית לתחנת מיודובה."),
     food: [
@@ -91,7 +91,7 @@ export const PLACES: Record<string, Place> = {
       { n: "Novellino", d: p("Italian-style kosher restaurant", "مطعم كوشير بطابع إيطالي", "מסעדה כשרה בסגנון איטלקי"), area: "Golders Green", tag: k },
     ] },
   // Researched November 2026 (Chabad of Greece, Chabad Thessaloniki, Chabad Cyprus, Rabbinate of Cyprus, travel guides).
-  athens: { img: "eu/athens", cap: "Athens", lat: 37.9786, lon: 23.7208,
+  athens: { img: "jw/athens", cap: "Beth Shalom Synagogue", lat: 37.9786, lon: 23.7208,
     where: p("Psirri and Thissio, between Monastiraki and the ancient Kerameikos; the synagogues are on Melidoni Street.", "بسيري وثيسيو، بين موناستيراكي وكيراميكوس الأثري؛ والكُنُس في شارع ميليدوني.", "פסירי ותיסיו, בין מונסטירקי לקרמיקוס העתיק; בתי הכנסת ברחוב מלידוני."),
     go: p("Metro line 1 to Thissio or lines 1/3 to Monastiraki, then a 5-minute walk.", "المترو الخط 1 إلى ثيسيو أو الخطان 1/3 إلى موناستيراكي، ثم 5 دقائق مشياً.", "מטרו קו 1 לתיסיו או קווים 1/3 למונסטירקי, ואז 5 דקות הליכה."),
     food: [
@@ -99,7 +99,7 @@ export const PLACES: Record<string, Place> = {
       { n: "Chabad dairy, Monastiraki", d: p("Chabad-run dairy spot in a Monastiraki hotel", "مطعم ألبان تديره حاباد في فندق بموناستيراكي", "מקום חלבי של חב״ד במלון במונסטירקי"), area: "Agathonos 8", tag: k },
       { n: "Chabad of Athens", d: p("Shabbat and holiday meals, booked ahead", "وجبات السبت والأعياد، بالحجز المسبق", "סעודות שבת וחג, בהזמנה מראש"), area: "Psirri", tag: order },
     ] },
-  thessaloniki: { img: "eu/thessaloniki", cap: "Thessaloniki", lat: 40.6355, lon: 22.9416,
+  thessaloniki: { img: "jw/thessaloniki", cap: "Monastirioton Synagogue", lat: 40.6355, lon: 22.9416,
     where: p("The city centre around the Modiano Market and Eleftherias Square, near the port.", "وسط المدينة حول سوق موديانو وساحة إليفثيرياس، قرب الميناء.", "מרכז העיר סביב שוק מודיאנו וכיכר אלפתריאס, ליד הנמל."),
     go: p("Walk from Aristotelous Square, or Metro to Venizelou station.", "مشياً من ساحة أرسطو، أو المترو إلى محطة فينيزيلو.", "ברגל מכיכר אריסטוטלוס, או מטרו לתחנת ונזלו."),
     food: [
@@ -107,7 +107,7 @@ export const PLACES: Record<string, Place> = {
       { n: "Yamas", d: p("Dairy café under Chabad supervision", "مقهى ألبان بإشراف حاباد", "בית קפה חלבי בהשגחת חב״ד"), area: "Kalapothaki 16", tag: k },
       { n: "Chabad kosher market", d: p("Kosher groceries and meat for self-catering", "بقالة ولحوم كوشير لمن يطهو بنفسه", "מכולת ובשר כשרים למי שמבשל בעצמו"), area: "Modiano Market", tag: k },
     ] },
-  rhodes: { img: "eu/rhodes", cap: "Rhodes Old Town", lat: 36.4441, lon: 28.2311,
+  rhodes: { img: "jw/rhodes", cap: "Kahal Shalom Synagogue", lat: 36.4441, lon: 28.2311,
     where: p("La Juderia, in the south-east of the walled Old Town, around Dossiadou Street.", "لا خوديريا، في جنوب شرق البلدة القديمة المسوّرة، حول شارع دوسيادو.", "לה חודריה, בדרום-מזרח העיר העתיקה המוקפת חומה, סביב רחוב דוסיאדו."),
     go: p("Walk in through the Old Town gates; cars can't enter most of the Old Town.", "ادخلوا مشياً من بوابات البلدة القديمة؛ لا تدخل السيارات معظمها.", "נכנסים ברגל דרך שערי העיר העתיקה; רכבים לא נכנסים לרוב העיר העתיקה."),
     food: [
