@@ -6,6 +6,9 @@ import { A11yMenu } from "@/components/A11yMenu";
 import { KeyboardSafe } from "@/components/KeyboardSafe";
 import { SHOW_A11Y_MENU } from "@/lib/config";
 import { SITE_URL } from "@/lib/config";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { Tracking } from "@/components/Tracking";
+import { GA_ID, TRACKING_ON } from "@/lib/track";
 export const metadata: Metadata = {
   title: "Masia | הטיול הבא שלכם מתחיל כאן",
   description: "Masia Global Journey: סוכנות נסיעות המתמחה באסיה ובאירופה: תאילנד, יפן, המלדיביים, פריז, רומא, פראג ועוד, כולל טיולים כשרים וטיולי מורשת יהודית. טיסות, מלונות והסעות בתוכנית אחת ברורה.",
@@ -32,7 +35,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={lang} dir={lang === "en" ? "ltr" : "rtl"}>
       <body>
         <LangProvider initial={lang} fromCookie={!!saved}>{children}<A11yMenu showButton={SHOW_A11Y_MENU} /><KeyboardSafe /></LangProvider>
+        {TRACKING_ON && <Tracking />}
       </body>
+      {TRACKING_ON && <GoogleAnalytics gaId={GA_ID} />}
     </html>
   );
 }

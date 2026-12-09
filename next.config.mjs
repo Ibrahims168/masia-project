@@ -7,13 +7,16 @@ const vercelLive = isPreview ? " https://vercel.live" : "";
 // through /_next/image), the form posts to /api/lead, and the only embedded third party is the OpenStreetMap
 // iframe in the Jewish-trips section. 'unsafe-inline' scripts are needed by Next.js's inline bootstrap
 // (no nonce-based rendering here); 'unsafe-eval' only in `next dev` (React Refresh).
+// Marketing tracking (lib/track.ts): Meta Pixel and Google Analytics 4 load their scripts and send hits to these hosts.
+const META = "https://connect.facebook.net https://www.facebook.com";
+const GA = "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${vercelLive}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://connect.facebook.net https://www.googletagmanager.com${vercelLive}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:" + vercelLive,
+  `img-src 'self' data: blob: ${META} ${GA}${vercelLive}`,
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""}${vercelLive}`,
+  `connect-src 'self'${isDev ? " ws: wss:" : ""} ${META} ${GA}${vercelLive}`,
   `frame-src https://www.openstreetmap.org${vercelLive}`,
   "media-src 'self'",
   "object-src 'none'",

@@ -11,6 +11,7 @@ import { STR as LEAD_LABELS } from "@/lib/lead-email";
 import { submitLead, looksLikeEmail, looksLikePhone, FORM_MSG, type SubmitError } from "@/lib/submit";
 import { useLang } from "@/lib/lang";
 import { planTrip } from "@/lib/plan";
+import { trackLead } from "@/lib/track";
 import { Mark, Wordmark } from "@/components/Top";
 import { DEST_OPTS } from "@/lib/destinations";
 
@@ -499,6 +500,7 @@ export function Contact() {
     busy.current = false;
     if (res.ok) {
       setS("ok"); setDone({ ref: res.ref, confirm: res.confirm }); setWaText("");
+      trackLead();
       form.reset(); setMsg(""); setTrip(null); setAuto(""); setDest(""); src.current = "contact";
     } else {
       setS("err"); setErr(res.error);
