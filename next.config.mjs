@@ -10,13 +10,15 @@ const vercelLive = isPreview ? " https://vercel.live" : "";
 // Marketing tracking (lib/track.ts): Meta Pixel and Google Analytics 4 load their scripts and send hits to these hosts.
 const META = "https://connect.facebook.net https://www.facebook.com";
 const GA = "https://www.googletagmanager.com https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com";
+// Masia CRM (lib/crm.ts, app/admin): the Supabase project that stores leads and site activity.
+const CRM = "https://yjraxxxnbtduwjchxuoj.supabase.co";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://connect.facebook.net https://www.googletagmanager.com${vercelLive}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${META} ${GA}${vercelLive}`,
   "font-src 'self' data:",
-  `connect-src 'self'${isDev ? " ws: wss:" : ""} ${META} ${GA}${vercelLive}`,
+  `connect-src 'self'${isDev ? " ws: wss:" : ""} ${META} ${GA} ${CRM}${vercelLive}`,
   `frame-src https://www.openstreetmap.org${vercelLive}`,
   "media-src 'self'",
   "object-src 'none'",
