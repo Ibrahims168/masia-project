@@ -81,5 +81,12 @@ export function signal(kind: Signal, detail?: string) {
 export function saveLead(body: Record<string, unknown>, ref: string) {
   const lead: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(body)) if (typeof v === "string" || typeof v === "number") lead[k] = String(v).slice(0, 2000);
+  // Meta's browser ids, so a later "booked" (Conversions API, db/crm-capi.sql) is matched to the ad click.
+  try {
+    const c = (n: string) => document.cookie.split("; ").find((x) => x.startsWith(n + "="))?.slice(n.length + 1);
+    const fbp = c("_fbp"), fbc = c("_fbc");
+    if (fbp) lead.fbp = fbp.slice(0, 120);
+    if (fbc) lead.fbc = fbc.slice(0, 200);
+  } catch {}
   rpc("site_lead", { p_session: sessionId() || null, p_ref: ref || null, p_lead: lead });
 }
