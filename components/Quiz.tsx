@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, RotateCcw, Sparkles, Check, CalendarClock, Info,
 import { t, p } from "@/lib/i18n";
 import { goToContact } from "@/lib/plan";
 import { useLang } from "@/lib/lang";
+import { signal } from "@/lib/crm";
 import { STYLE, Flag, ruleFor, savePassport, PASSPORT_KEY } from "@/components/visa-shared";
 import { DESTINATIONS, destByKey, visaFor, type Destination } from "@/lib/destinations";
 
@@ -158,6 +159,9 @@ export function Quiz() {
   const pct = useCountUp(done ? top.pct : leader.pct);
   const combo = done && top ? comboFor(top.d.k, full) : null;
   const destBy = (k: string) => destByKey(k)!;
+  // CRM: the planner was finished (a buying signal; lib/crm.ts)
+  const topKey = done ? results[0]?.d.k : undefined;
+  useEffect(() => { if (topKey) signal("planner_done", topKey); }, [topKey]);
 
   // Keyboard: 1–9 picks an option, Enter continues, Backspace goes back.
   // Only while the quiz is on screen and the visitor isn't typing in a field.
