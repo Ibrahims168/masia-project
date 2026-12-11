@@ -8,6 +8,7 @@ import { VISA_DESTS, REGIONS, DESTINATIONS, type Region, type Level } from "@/li
 import { fmtDate } from "@/lib/destinations/ui";
 import { AdvisoryBox } from "@/components/Advisory";
 import { useLang } from "@/lib/lang";
+import { signal } from "@/lib/crm";
 import { Head } from "@/components/Sections";
 import { Dropdown } from "@/components/Dropdown";
 import { STYLE, Flag, ruleFor, savePassport, PASSPORT_KEY, type Rule, type VisaDest, type Status } from "@/components/visa-shared";
@@ -98,6 +99,8 @@ export function VisaCheck() {
     window.addEventListener(VISA_EVENT, o);
     return () => { window.removeEventListener("tv-passport", h); window.removeEventListener(VISA_EVENT, o); };
   }, []);
+  // CRM: a destination was checked (a buying signal; lib/crm.ts)
+  useEffect(() => { if (sel !== null) signal("visa_check", VISA_DESTS[sel]?.k); }, [sel]);
   const choose = (k: string) => { savePassport(k); setOnly(null); };
   const name = (k: string) => t.passports.find((x) => x.k === k)?.n[lang] ?? "";
 
