@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { Quote, MessageCircle, X } from "lucide-react";
-import { rv, REVIEWS, type Review } from "@/lib/reviews";
+import { rv, REVIEWS, type Review, shown } from "@/lib/reviews";
 import { useLang } from "@/lib/lang";
 import { WHATSAPP } from "@/lib/config";
 import { Head } from "@/components/Sections";
@@ -35,6 +35,8 @@ function DestFlag({ k }: { k: string }) {
 export function Reviews() {
   const { lang } = useLang();
   const [open, setOpen] = useState<Review | null>(null);
+  const [orig, setOrig] = useState(false); // popup: show the review as originally written
+  useEffect(() => { setOrig(false); }, [open]);
   const dlg = useRef<HTMLDialogElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const near = useNear(rowRef);
@@ -50,18 +52,19 @@ export function Reviews() {
     return () => { html.style.overflow = prev; };
   }, [open]);
   if (!REVIEWS.length) return null;
+  const ov = open ? shown(open, lang, orig) : null;
   const month = (d: string) => new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, { month: "short", year: "numeric" }).format(new Date(`${d}-01`));
 
-  const card = (r: Review, i: number, dup = false) => (
+  const card = (r: Review, i: number, dup = false) => { const v = shown(r, lang); return (
     <figure key={(dup ? "d" : "") + i} aria-hidden={dup || undefined} dir={lang === "en" ? "ltr" : "rtl"}
       className={`${dup ? "marquee-dup " : ""}group relative flex w-[250px] shrink-0 flex-col rounded-3xl bg-white p-4 ring-1 ring-sand-300 cursor-pointer transition duration-300 hover:-translate-y-1 hover:shadow-card hover:ring-[#D7B576]/60 sm:w-[360px] sm:p-7 short:w-[340px] short:p-5`}>
       <div className="flex items-center justify-between">
         <Stars n={r.rating} size={13} />
         <Quote aria-hidden size={22} className="text-[#D7B576]/35 transition group-hover:text-[#D7B576]/70 rtl:-scale-x-100" />
       </div>
-      <blockquote dir={r.lang === "en" ? "ltr" : "rtl"} lang={r.lang} className="mt-2.5 flex-1 text-start sm:mt-4 short:mt-2">
-        <p className="text-[15px] font-extrabold leading-snug text-ink sm:text-lg short:text-base">{r.title}</p>
-        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-ink-soft sm:mt-2 sm:line-clamp-4 sm:text-[14.5px] short:mt-1 short:line-clamp-2 short:text-[14px]">{r.text}</p>
+      <blockquote dir={v.lang === "en" ? "ltr" : "rtl"} lang={v.lang} className="mt-2.5 flex-1 text-start sm:mt-4 short:mt-2">
+        <p className="text-[15px] font-extrabold leading-snug text-ink sm:text-lg short:text-base">{v.title}</p>
+        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-ink-soft sm:mt-2 sm:line-clamp-4 sm:text-[14.5px] short:mt-1 short:line-clamp-2 short:text-[14px]">{v.text}</p>
         {/* "Read more" stretches (::after) over the whole card, so tapping anywhere on it opens the full review */}
         <button type="button" tabIndex={dup ? -1 : undefined} onClick={() => setOpen(r)}
           className="mt-1.5 text-[12.5px] font-bold text-gold-deep underline-offset-2 after:absolute after:inset-0 after:rounded-3xl after:content-[''] hover:underline sm:text-[13.5px]">
@@ -73,15 +76,15 @@ export function Reviews() {
           {r.name.charAt(0)}
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[12.5px] font-extrabold text-ink sm:text-sm" dir="auto">{r.name}{r.from && <> · <span className="font-medium text-ink-soft">{r.from}</span></>}</span>
+          <span className="block truncate text-[12.5px] font-extrabold text-ink sm:text-sm" dir="auto">{r.name}{v.from && <> · <span className="font-medium text-ink-soft">{v.from}</span></>}</span>
           <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-ink-soft sm:text-xs">
             <span className="flex shrink-0 gap-1">{r.to.map((k) => <DestFlag key={k} k={k} />)}</span>
-            <span className="truncate" dir="auto">{r.trip}{r.date ? ` · ${month(r.date)}` : ""}</span>
+            <span className="truncate" dir="auto">{v.trip}{r.date ? ` · ${month(r.date)}` : ""}</span>
           </span>
         </span>
       </figcaption>
     </figure>
-  );
+  ); };
 
   const invite = (cls: string) => WHATSAPP && (
     <a href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(rv.write[lang])}`} target="_blank" rel="noopener noreferrer"
@@ -125,17 +128,25 @@ export function Reviews() {
               <X size={18} />
             </button>
             <Stars n={open.rating} size={16} />
-            <blockquote dir={open.lang === "en" ? "ltr" : "rtl"} lang={open.lang} className="mt-4 text-start">
-              <p id="rv-title" className="pe-10 text-xl font-extrabold leading-snug text-ink">{open.title}</p>
-              <p className="mt-3 whitespace-pre-line text-[15.5px] leading-relaxed text-ink-soft">{open.text}</p>
+            <blockquote dir={ov!.lang === "en" ? "ltr" : "rtl"} lang={ov!.lang} className="mt-4 text-start">
+              <p id="rv-title" className="pe-10 text-xl font-extrabold leading-snug text-ink">{ov!.title}</p>
+              <p className="mt-3 whitespace-pre-line text-[15.5px] leading-relaxed text-ink-soft">{ov!.text}</p>
             </blockquote>
+            {(ov!.translated || orig) && (
+              <p className="mt-3 text-[12.5px] text-ink-soft">
+                {ov!.translated && <>{rv.translated[open.lang][lang]} · </>}
+                <button type="button" onClick={() => setOrig(!orig)} className="font-bold text-[#8a6a2e] underline underline-offset-2">
+                  {orig ? rv.showTr[lang] : rv.original[lang]}
+                </button>
+              </p>
+            )}
             <div className="mt-6 flex items-center gap-3 border-t border-sand-300 pt-5">
               <span className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-base font-bold text-gold">{open.name.charAt(0)}</span>
               <span className="min-w-0">
-                <span className="block text-[15px] font-extrabold text-ink" dir="auto">{open.name}{open.from && <> · <span className="font-medium text-ink-soft">{open.from}</span></>}</span>
+                <span className="block text-[15px] font-extrabold text-ink" dir="auto">{open.name}{ov!.from && <> · <span className="font-medium text-ink-soft">{ov!.from}</span></>}</span>
                 <span className="mt-0.5 flex items-center gap-1.5 text-[13px] text-ink-soft">
                   <span className="flex shrink-0 gap-1">{open.to.map((k) => <DestFlag key={k} k={k} />)}</span>
-                  <span dir="auto">{open.trip}{open.date ? ` · ${month(open.date)}` : ""}</span>
+                  <span dir="auto">{ov!.trip}{open.date ? ` · ${month(open.date)}` : ""}</span>
                 </span>
               </span>
             </div>
