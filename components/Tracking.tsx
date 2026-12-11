@@ -3,6 +3,7 @@ import Script from "next/script";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { META_PIXEL_IDS, trackWhatsApp } from "@/lib/track";
+import { ping, signal } from "@/lib/crm";
 
 // Meta Pixel base code (PageView on load), a PageView on every client-side route change, and the WhatsApp
 // "Contact" event for every WhatsApp button or link on the site (one listener, so new buttons are covered too).
@@ -15,6 +16,7 @@ export function Tracking() {
 
   // the base code already sends the first PageView; later route changes send their own
   useEffect(() => {
+    if (!pathname.startsWith("/admin")) ping(true); // CRM: a page view (lib/crm.ts); the dashboard itself is not a visit
     if (first.current) { first.current = false; return; }
     (window as unknown as { fbq?: (...a: unknown[]) => void }).fbq?.("track", "PageView");
   }, [pathname]);
@@ -22,10 +24,12 @@ export function Tracking() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (a && WHATSAPP_LINK.test(a.href)) trackWhatsApp();
+      if (a && WHATSAPP_LINK.test(a.href)) { trackWhatsApp(); signal("whatsapp", location.pathname); }
     };
     document.addEventListener("click", onClick, true); // capture: runs even if a handler stops the click
-    return () => document.removeEventListener("click", onClick, true);
+    // CRM heartbeat: "who is on the site now" counts tabs that pinged in the last minute (visible tabs only).
+    const beat = setInterval(() => { if (document.visibilityState === "visible" && !location.pathname.startsWith("/admin")) ping(false); }, 30_000);
+    return () => { document.removeEventListener("click", onClick, true); clearInterval(beat); };
   }, []);
 
   return (
