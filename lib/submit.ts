@@ -6,6 +6,7 @@
 // - Success only when the server says ok: the visitor never sees "sent" for a request that failed.
 import { FORM_ENDPOINT } from "@/lib/config";
 import { p, type Lang } from "@/lib/i18n";
+import { saveLead } from "@/lib/crm";
 
 export type SubmitError = "email" | "phone" | "name" | "fields" | "rate" | "timeout" | "offline" | "send" | "config" | "unknown";
 export type SubmitResult = { ok: true; ref: string; confirm: boolean } | { ok: false; error: SubmitError };
@@ -37,7 +38,7 @@ export async function submitLead(body: Record<string, unknown>): Promise<SubmitR
     });
     const data = await r.json().catch(() => null) as { ok?: boolean; ref?: string; confirm?: boolean; error?: string } | null;
     // Our own API always answers JSON with ok; a third-party endpoint (NEXT_PUBLIC_FORM_ENDPOINT) may only give a 2xx.
-    if (r.ok && (data ? data.ok !== false : true)) { keys.delete(content); return { ok: true, ref: data?.ref || "", confirm: !!data?.confirm }; }
+    if (r.ok && (data ? data.ok !== false : true)) { keys.delete(content); saveLead(body, data?.ref || ""); return { ok: true, ref: data?.ref || "", confirm: !!data?.confirm }; }
     const e = data?.error as SubmitError | undefined;
     return { ok: false, error: e && ["email", "phone", "name", "fields", "rate", "send", "config"].includes(e) ? e : r.status === 429 ? "rate" : r.status >= 500 ? "send" : "unknown" };
   } catch (err) {
