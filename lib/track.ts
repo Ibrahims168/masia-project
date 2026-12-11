@@ -2,7 +2,9 @@
 // Only event names are sent, never form contents or contact details.
 import { sendGAEvent } from "@next/third-parties/google";
 
-export const META_PIXEL_ID = "1700476604854732";
+// Every Meta Pixel the site reports to: the site's own one, and the one in the MASIA Travel business portfolio
+// (the portfolio that owns the Masia ad account), so ads there can optimise for website leads.
+export const META_PIXEL_IDS = ["1700476604854732", "1712258963590044"];
 export const GA_ID = "G-1KJXWYKV68";
 
 /** Production site only: not `next dev` and not Vercel preview deployments, so test visits don't pollute the data. */
