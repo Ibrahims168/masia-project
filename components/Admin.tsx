@@ -12,6 +12,7 @@ type Lead = {
   id: number; created_at: string; ref: string | null; session: string | null; kind: string | null; name: string | null; phone: string | null; email: string | null;
   dest: string | null; dates: string | null; travellers: string | null; budget: string | null; message: string | null; src: string | null;
   details: Record<string, string>; source: string | null; campaign: string | null; status: Status; notes: string | null; next_followup: string | null; booked_value: number | null;
+  meta_sent?: Record<string, string>;
 };
 type Status = "new" | "no_answer" | "interested" | "offer_sent" | "booked" | "ghosted" | "not_relevant";
 
@@ -260,7 +261,9 @@ export function Admin() {
               {l.status === "booked" && (
                 <label className="mt-2 flex items-center gap-2 text-sm">סכום העסקה ₪
                   <input type="number" defaultValue={l.booked_value ?? ""} onBlur={(e) => { const n = Number(e.target.value); if ((l.booked_value ?? 0) !== n) patch(l, { booked_value: n || null }); }} className="w-28 rounded-lg bg-black/30 border border-white/15 px-2 py-1" dir="ltr" />
+                  {!l.booked_value && <span className="text-xs text-[#E2B65F]">הזינו סכום כדי לדווח לפייסבוק</span>}
                 </label>)}
+              {l.meta_sent && Object.keys(l.meta_sent).length > 0 && <div className="mt-1 text-[11px] text-emerald-300">✓ דווח לפייסבוק: {Object.keys(l.meta_sent).map((k) => (k === "Purchase" ? "סגירה" : "ליד איכותי")).join(" · ")}</div>}
               {l.next_followup && ACTIVE.includes(l.status) && <div className={`mt-2 text-xs ${due ? "text-[#E2B65F] font-bold" : "text-white/50"}`}>⏰ {due ? "הגיע הזמן לחזור אליו" : `לחזור אליו ב-${fmt(l.next_followup)}`}</div>}
               <textarea defaultValue={l.notes ?? ""} placeholder="הערות…" onBlur={(e) => { if ((l.notes ?? "") !== e.target.value) patch(l, { notes: e.target.value }); }}
                 className="mt-2 w-full rounded-lg bg-black/25 border border-white/10 px-2 py-1.5 text-sm min-h-[2.5rem]" />
