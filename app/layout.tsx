@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { cookies } from "next/headers";
 import "./globals.css";
 import { LangProvider } from "@/lib/lang";
 import { A11yMenu } from "@/components/A11yMenu";
@@ -27,14 +26,17 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#051127" };
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // Saved language (cookie) is read on the server so the page renders in it directly on refresh.
-  const saved = (await cookies()).get("tv")?.value;
-  const lang = saved === "en" || saved === "ar" || saved === "he" ? saved : "he";
+// Static pages (served from the CDN, fast for ad clicks): every page is rendered in Hebrew, the default.
+// A saved language (cookie "tv") is applied in the browser: the tiny script below sets lang/dir before
+// the first paint, and LangProvider switches the text right after it loads.
+const LANG_BOOT = `try{var m=document.cookie.match(/(?:^|; )tv=(en|ar|he)/);var l=m?m[1]:localStorage.getItem("tv");if(l==="en"||l==="ar"){document.documentElement.lang=l;document.documentElement.dir=l==="en"?"ltr":"rtl"}}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={lang} dir={lang === "en" ? "ltr" : "rtl"}>
+    <html lang="he" dir="rtl" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: LANG_BOOT }} /></head>
       <body>
-        <LangProvider initial={lang} fromCookie={!!saved}>{children}<A11yMenu showButton={SHOW_A11Y_MENU} /><KeyboardSafe /></LangProvider>
+        <LangProvider>{children}<A11yMenu showButton={SHOW_A11Y_MENU} /><KeyboardSafe /></LangProvider>
         {TRACKING_ON && <Tracking />}
       </body>
       {TRACKING_ON && <GoogleAnalytics gaId={GA_ID} />}
