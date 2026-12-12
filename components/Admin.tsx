@@ -27,9 +27,18 @@ const STATUS: { k: Status; he: string; cls: string; follow?: number }[] = [
   { k: "ghosted", he: "נעלם", cls: "bg-slate-500/20 text-slate-300 border-slate-400/40" },
   { k: "not_relevant", he: "לא רלוונטי", cls: "bg-rose-500/15 text-rose-200 border-rose-400/30" },
 ];
+const ADD_SRC: { k: string; he: string; campaign?: string }[] = [
+  { k: "facebook", he: "ממודעה בפייסבוק / אינסטגרם", campaign: "whatsapp" },
+  { k: "instagram", he: "אינסטגרם (לא ממודעה)" },
+  { k: "referral", he: "המלצה / חבר" },
+  { k: "whatsapp", he: "אחר" },
+];
 const ACTIVE: Status[] = ["new", "no_answer", "interested", "offer_sent"];
 const SIG_HE: Record<Ev["kind"], string> = { whatsapp: "לחץ וואטסאפ", visa_check: "בדק ויזה", planner_done: "סיים מתכנן טיול", lead: "שלח טופס" };
-const SRC_HE: Record<string, string> = { facebook: "פייסבוק / אינסטגרם", fb: "פייסבוק", ig: "אינסטגרם", instagram: "אינסטגרם", google: "גוגל", direct: "ישיר", "l.instagram.com": "אינסטגרם", "l.facebook.com": "פייסבוק", "m.facebook.com": "פייסבוק" };
+const SRC_HE: Record<string, string> = { facebook: "פייסבוק / אינסטגרם", fb: "פייסבוק", ig: "אינסטגרם", instagram: "אינסטגרם", google: "גוגל", direct: "ישיר", whatsapp: "וואטסאפ", referral: "המלצה", "l.instagram.com": "אינסטגרם", "l.facebook.com": "פייסבוק", "m.facebook.com": "פייסבוק" };
+// Meta ad ids arrive in utm_content; show the ad's name instead.
+const AD_NAMES: Record<string, string> = { "120250384964530650": "מודעה 1 · Tabs", "120250385438500650": "מודעה 2 · ויזה", "120250385438490650": "מודעה 3 · מתכנן" };
+const adName = (c: string | null) => (c ? c.split(" · ").map((p) => AD_NAMES[p] ?? p).join(" · ") : "");
 const srcName = (s: string | null) => (s ? SRC_HE[s.toLowerCase()] ?? s : "לא ידוע");
 
 // ---------- tiny REST client (no extra packages) ----------
@@ -74,6 +83,9 @@ export function Admin() {
   const [tab, setTab] = useState<"todo" | "all" | Status>("todo");
   const [updated, setUpdated] = useState("");
   const [loadErr, setLoadErr] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [nl, setNl] = useState({ name: "", phone: "", dest: "", src: "facebook", notes: "" });
+  const [addErr, setAddErr] = useState("");
 
   useEffect(() => {
     document.documentElement.dir = "rtl"; document.documentElement.lang = "he";
@@ -132,6 +144,20 @@ export function Admin() {
     const r = await fetch(`${CRM_URL}/rest/v1/leads?id=eq.${l.id}`, { method: "PATCH", headers: { ...H(s), Prefer: "return=minimal" }, body: JSON.stringify(body) });
     if (!r.ok) { setLoadErr("השינוי לא נשמר, נסו שוב."); load(); }
   }
+  async function addLead(e: React.FormEvent) {
+    e.preventDefault(); setAddErr("");
+    if (!nl.name.trim() && !nl.phone.trim()) { setAddErr("צריך לפחות שם או טלפון."); return; }
+    const s = await fresh(); if (!s) return;
+    const src = ADD_SRC.find((x) => x.k === nl.src) ?? ADD_SRC[0];
+    setBusy(true);
+    try {
+      const r = await fetch(`${CRM_URL}/rest/v1/rpc/crm_add_lead`, { method: "POST", headers: H(s),
+        body: JSON.stringify({ p_name: nl.name, p_phone: nl.phone, p_dest: nl.dest, p_source: src.k, p_campaign: src.campaign ?? null, p_notes: nl.notes }) });
+      if (!r.ok) throw new Error(String(r.status));
+      setNl({ name: "", phone: "", dest: "", src: nl.src, notes: "" }); setAdding(false); setTab("todo"); load();
+    } catch { setAddErr("הליד לא נשמר, נסו שוב."); }
+    finally { setBusy(false); }
+  }
   const setStatus = (l: Lead, k: Status) => {
     const f = STATUS.find((x) => x.k === k)?.follow;
     patch(l, { status: k, next_followup: f === undefined ? null : new Date(Date.now() + f * 86400_000).toISOString() });
@@ -148,9 +174,10 @@ export function Admin() {
     const booked = leads.filter((l) => l.status === "booked" && new Date(l.created_at).getTime() >= m0);
     const srcRows = new Map<string, { v: number; wa: number; leads: number; booked: number }>();
     const row = (k: string) => { const r = srcRows.get(k) ?? { v: 0, wa: 0, leads: 0, booked: 0 }; srcRows.set(k, r); return r; };
-    for (const v of visitors) if (new Date(v.last_seen).getTime() >= w0) row(srcName(v.source)).v++;
-    for (const e of events) if (e.kind === "whatsapp" && new Date(e.at).getTime() >= w0) row(srcName(visBy.get(e.session)?.source ?? null)).wa++;
-    for (const l of leads) if (new Date(l.created_at).getTime() >= w0) { const r = row(srcName(l.source)); r.leads++; if (l.status === "booked") r.booked++; }
+    const key = (src: string | null, camp: string | null) => { const ad = (camp ?? "").split(" · ").find((p) => AD_NAMES[p]); return ad ? `${srcName(src)} · ${AD_NAMES[ad]}` : srcName(src); };
+    for (const v of visitors) if (new Date(v.last_seen).getTime() >= w0) row(key(v.source, v.campaign)).v++;
+    for (const e of events) if (e.kind === "whatsapp" && new Date(e.at).getTime() >= w0) { const vv = visBy.get(e.session); row(key(vv?.source ?? null, vv?.campaign ?? null)).wa++; }
+    for (const l of leads) if (new Date(l.created_at).getTime() >= w0) { const r = row(key(l.source, l.campaign)); r.leads++; if (l.status === "booked") r.booked++; }
     return {
       today: seenSince(t0), week: seenSince(w0), waToday: evSince("whatsapp", t0), waWeek: evSince("whatsapp", w0),
       leadsToday: leadsSince(t0), leadsWeek: leadsSince(w0), booked: booked.length, bookedValue: booked.reduce((a, l) => a + (Number(l.booked_value) || 0), 0),
@@ -200,7 +227,7 @@ export function Admin() {
         </div>
         <Card t="גולשים היום" v={stats.today} sub={`${stats.week} ב-7 ימים`} />
         <Card t="לחיצות וואטסאפ היום" v={stats.waToday} sub={`${stats.waWeek} ב-7 ימים`} />
-        <Card t="לידים מהאתר היום" v={stats.leadsToday} sub={`${stats.leadsWeek} ב-7 ימים`} />
+        <Card t="לידים היום" v={stats.leadsToday} sub={`${stats.leadsWeek} ב-7 ימים`} />
         <Card t="לטיפול עכשיו" v={stats.todo} sub="חדשים + תזכורות שהגיע זמנן" gold />
         <Card t="סגירות (30 יום)" v={stats.booked} sub={stats.bookedValue ? `₪${stats.bookedValue.toLocaleString("he-IL")}` : undefined} gold />
       </section>
@@ -222,6 +249,28 @@ export function Admin() {
             {!stats.sources.length && <tr><td colSpan={5} className="py-2 text-white/50">עדיין אין נתונים</td></tr>}</tbody></table>
       </section>
 
+      <div className="mb-4">
+        {!adding ? (
+          <button onClick={() => { setAdding(true); setAddErr(""); }} className="rounded-xl bg-emerald-500 text-white font-bold px-4 py-2 text-sm">➕ ליד מוואטסאפ / טלפון</button>
+        ) : (
+          <form onSubmit={addLead} className="rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4 grid gap-2 md:grid-cols-2 max-w-3xl">
+            <div className="md:col-span-2 text-sm font-bold">ליד חדש שפנה בוואטסאפ או בטלפון</div>
+            <input autoFocus placeholder="שם" value={nl.name} onChange={(e) => setNl({ ...nl, name: e.target.value })} className="rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-sm" />
+            <input placeholder="טלפון" dir="ltr" inputMode="tel" value={nl.phone} onChange={(e) => setNl({ ...nl, phone: e.target.value })} className="rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-sm text-right" />
+            <input placeholder="יעד (למשל גאורגיה)" value={nl.dest} onChange={(e) => setNl({ ...nl, dest: e.target.value })} className="rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-sm" />
+            <select value={nl.src} onChange={(e) => setNl({ ...nl, src: e.target.value })} className="rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-sm">
+              {ADD_SRC.map((x) => <option key={x.k} value={x.k} className="bg-[#0B1426]">{x.he}</option>)}
+            </select>
+            <textarea placeholder="מה ביקש? (תאריכים, כמה אנשים, תקציב…)" value={nl.notes} onChange={(e) => setNl({ ...nl, notes: e.target.value })} className="md:col-span-2 rounded-lg bg-black/30 border border-white/15 px-3 py-2 text-sm min-h-[3rem]" />
+            {addErr && <p className="md:col-span-2 text-rose-300 text-sm">{addErr}</p>}
+            <div className="md:col-span-2 flex gap-2">
+              <button disabled={busy} className="rounded-lg bg-emerald-500 text-white font-bold px-4 py-2 text-sm disabled:opacity-50">{busy ? "שומר…" : "שמירה"}</button>
+              <button type="button" onClick={() => setAdding(false)} className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white/70">ביטול</button>
+            </div>
+          </form>
+        )}
+      </div>
+
       <nav className="flex flex-wrap gap-2 mb-4 text-sm">
         {([["todo", `לטיפול (${stats.todo})`], ["all", `כל הלידים (${leads.length})`], ...STATUS.map((s) => [s.k, `${s.he} (${leads.filter((l) => l.status === s.k).length})`])] as [typeof tab, string][]).map(([k, t]) =>
           <button key={k} onClick={() => setTab(k)} className={`rounded-full px-3 py-1 border ${tab === k ? "bg-[#E2B65F] text-[#0B1426] border-[#E2B65F] font-bold" : "border-white/15 text-white/70"}`}>{t}</button>)}
@@ -234,11 +283,11 @@ export function Admin() {
           const st = STATUS.find((s) => s.k === l.status)!;
           const wa = waLink(l.phone, l.name);
           const due = l.next_followup && ACTIVE.includes(l.status) && new Date(l.next_followup).getTime() <= Date.now();
-          const extra = Object.entries(l.details || {}).filter(([k, v]) => v && !["kind", "lang", "src", "rid", "page", "landing", "elapsed", "dest", "dates", "travellers", "budget", "match"].includes(k)).slice(0, 6);
+          const extra = Object.entries(l.details || {}).filter(([k, v]) => v && !["kind", "lang", "src", "rid", "page", "landing", "elapsed", "dest", "dates", "travellers", "budget", "match", "entered"].includes(k)).slice(0, 6);
           return (
             <article key={l.id} className={`rounded-2xl border p-4 bg-[#24304A]/60 ${due ? "border-[#E2B65F]/70" : "border-white/10"}`}>
               <div className="flex items-start justify-between gap-2">
-                <div><div className="font-bold text-lg">{l.name || "ללא שם"}</div><div className="text-xs text-white/50">{fmt(l.created_at)} · {ago(l.created_at)} · {srcName(l.source)}{l.campaign ? ` · ${l.campaign}` : ""}</div></div>
+                <div><div className="font-bold text-lg">{l.name || "ללא שם"}</div><div className="text-xs text-white/50">{fmt(l.created_at)} · {ago(l.created_at)} · {l.kind === "whatsapp" ? "💬 וואטסאפ · " : ""}{srcName(l.source)}{l.campaign && l.campaign !== "whatsapp" ? ` · ${adName(l.campaign)}` : ""}</div></div>
                 <div className="text-left"><div className={`text-sm font-bold ${h.cls}`}>{h.label}</div><span className={`inline-block mt-1 text-xs rounded-full border px-2 py-0.5 ${st.cls}`}>{st.he}</span></div>
               </div>
               <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
