@@ -57,7 +57,7 @@ const nextConfig = {
     // No long minimumCacheTTL on purpose: photos are replaced under the same file name, and a long cache
     // would keep serving the old optimized copy.
   },
-  async headers() {
+  async rewrites() { return [{ source: "/crm", destination: "https://masiatravels.github.io/crm/index.html" }, { source: "/crm/:path*", destination: "https://masiatravels.github.io/crm/:path*" }]; }, async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       // Preview/staging deployments must never be indexed (robots.ts also disallows everything there).
